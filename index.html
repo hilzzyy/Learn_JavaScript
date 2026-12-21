@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Platform interaktif belajar JavaScript dari dasar hingga mahir dengan 24 modul, preview kode read-only, latihan otomatis, dan console." />
+  <meta name="description" content="Platform interaktif belajar JavaScript dari dasar hingga mahir dengan 24 modul lengkap, bedah sintaks, banyak contoh read-only, latihan otomatis, dan console." />
   <title>JS Interaktif — 24 Modul Dasar sampai Mahir</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -52,9 +52,9 @@
         <div class="container">
           <div class="hero">
             <span class="pill">24 Modul • Dasar sampai Mahir</span>
-            <h1>Belajar JavaScript secara terstruktur dan langsung praktik.</h1>
+            <h1>Belajar JavaScript sampai benar-benar paham sintaksnya.</h1>
             <p class="hero-sub">
-              Baca materi di sisi kiri sambil melihat preview contoh kode dan output console di sisi kanan. Setelah paham, tekan tombol latihan di bawah modul untuk menulis jawaban dari nol.
+              Setiap modul dilengkapi penjelasan runtut, bedah sintaks, dan beberapa contoh kode (Contoh 1, 2, 3) yang bisa langsung dijalankan di panel kanan. Latihan dibuka dengan editor bersih agar kamu menguji pemahaman dari nol.
             </p>
             <div class="hero-actions">
               <button id="startBtn" class="btn btn-primary btn-lg" type="button">Mulai Belajar</button>
@@ -81,7 +81,7 @@
         </div>
       </section>
 
-      <!-- VIEW: MATERI (Kiri Modul, Kanan Preview Read-Only Editor + Console) -->
+      <!-- VIEW: MATERI (Kiri Modul, Kanan Preview Read-Only + Tab Contoh 1,2,3 + Console) -->
       <section id="viewMateri" class="view view-materi">
         <div class="materi-split">
           <div class="materi-left">
@@ -112,10 +112,14 @@
           </div>
 
           <aside class="materi-right" aria-label="Preview contoh kode dan console">
+            <div class="example-tabs-bar">
+              <div id="exampleTabs" class="example-tabs" role="tablist" aria-label="Pilih contoh kode"></div>
+              <span class="readonly-badge">Read-only</span>
+            </div>
+
             <div class="preview-toolbar">
               <div class="preview-toolbar-left">
-                <span class="preview-label" id="previewLabel">Contoh Kode</span>
-                <span class="readonly-badge">Read-only</span>
+                <span class="preview-label" id="previewLabel">Contoh 1</span>
               </div>
               <button id="runPreviewBtn" class="btn btn-primary btn-sm" type="button">Jalankan Contoh</button>
             </div>
