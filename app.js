@@ -214,7 +214,7 @@
   function renderHome() {
     els.roadmapGrid.innerHTML = "";
     const descs = {
-      Dasar: "Sintaks inti, variabel, konversi tipe, logika, percabangan, loop, fungsi, array dasar.",
+      Dasar: "Output console, variabel, konversi tipe, logika, percabangan, loop, fungsi, array dasar.",
       Menengah: "Array modern, objek, optional chaining, regex, DOM, error handling, JSON.",
       Mahir: "Closure, async/await, fetch/abort, OOP privat, memoization, generator, debounce, algoritma."
     };
@@ -412,12 +412,19 @@
       .map((n) => `${n}: typeof ${n} !== "undefined" ? ${n} : undefined`)
       .join(", ");
 
-    const silentConsole = { log: () => {}, info: () => {}, warn: () => {}, error: () => {} };
+    const capturedLogs = [];
+    const captureConsole = {
+      log: (...a) => capturedLogs.push(a.map(formatVal).join(" ")),
+      info: (...a) => capturedLogs.push(a.map(formatVal).join(" ")),
+      warn: () => {},
+      error: () => {},
+      clear: () => {}
+    };
 
     let ctx;
     try {
       const fn = new Function("console", `"use strict";\n${code}\nreturn { ${exportLines} };`);
-      ctx = fn(silentConsole);
+      ctx = fn(captureConsole);
     } catch (err) {
       els.testResults.innerHTML = `<div class="test-fail">Error sintaks/runtime: ${escapeHtml(err.message)}</div>`;
       appendLog("error", [err]);
@@ -428,7 +435,7 @@
     for (const t of ex.tests) {
       const row = document.createElement("div");
       try {
-        const ok = await t.fn(ctx);
+        const ok = await t.fn(ctx, capturedLogs);
         if (ok) {
           passed++;
           row.className = "test-pass";
