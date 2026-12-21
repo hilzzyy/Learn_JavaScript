@@ -17,13 +17,16 @@ window.JS_MODULES = [
       }
     ],
     exercise: {
-      title: "Fungsi sapaan pertama",
-      prompt: "Buat fungsi <code>sapa()</code> yang mengembalikan string tepat <code>\"Halo, Dunia!\"</code>.",
-      hint: "Gunakan return \"Halo, Dunia!\";",
-      starter: `function sapa() {\n  \n}\n\nconsole.log(sapa());`,
-      exportNames: ["sapa"],
+      title: "Cetak teks pertamamu",
+      prompt: "Gunakan <code>console.log()</code> untuk mencetak teks tepat <code>Halo, Dunia!</code> ke console.",
+      hint: "Tulis: console.log(\"Halo, Dunia!\");",
+      starter: `// Tulis console.log di bawah ini\n`,
+      exportNames: [],
       tests: [
-        { desc: "sapa() mengembalikan 'Halo, Dunia!'", fn: (c) => c.sapa() === "Halo, Dunia!" }
+        {
+          desc: "Output console berisi 'Halo, Dunia!'",
+          fn: (_ctx, logs) => logs.some((l) => l.trim() === "Halo, Dunia!")
+        }
       ]
     }
   },
@@ -36,7 +39,7 @@ window.JS_MODULES = [
       <p>Gunakan <code>const</code> untuk nilai yang tidak di-reassign dan <code>let</code> jika nilai akan berubah. Hindari <code>var</code> pada kode modern.</p>
       <h2>Tipe Data Primitif</h2>
       <ul>
-        <li><code>string</code>: teks</li>
+        <li><code>string</code>: teks (di dalam tanda kutip)</li>
         <li><code>number</code>: bilangan bulat atau desimal</li>
         <li><code>boolean</code>: <code>true</code> / <code>false</code></li>
         <li><code>null</code> &amp; <code>undefined</code>: kosong disengaja vs belum diisi</li>
@@ -49,14 +52,15 @@ window.JS_MODULES = [
       }
     ],
     exercise: {
-      title: "Format profil",
-      prompt: "Buat fungsi <code>profil(nama, umur)</code> yang mengembalikan string <code>\"Nama: Raka, Umur: 22\"</code> sesuai parameter.",
-      hint: "Gunakan template literal: `Nama: ${nama}, Umur: ${umur}`.",
-      starter: `function profil(nama, umur) {\n  \n}\n\nconsole.log(profil("Raka", 22));`,
-      exportNames: ["profil"],
+      title: "Buat variabel profil",
+      prompt: "Buat variabel <code>nama</code> bernilai <code>\"Raka\"</code> (string), <code>umur</code> bernilai <code>22</code> (number), dan <code>aktif</code> bernilai <code>true</code> (boolean). Cetak ketiganya dengan <code>console.log()</code>.",
+      hint: "const nama = \"Raka\";\nconst umur = 22;\nconst aktif = true;\nconsole.log(nama, umur, aktif);",
+      starter: `// Deklarasikan variabel nama, umur, dan aktif di sini\n`,
+      exportNames: ["nama", "umur", "aktif"],
       tests: [
-        { desc: "profil('Raka', 22)", fn: (c) => c.profil("Raka", 22) === "Nama: Raka, Umur: 22" },
-        { desc: "profil('Nadia', 19)", fn: (c) => c.profil("Nadia", 19) === "Nama: Nadia, Umur: 19" }
+        { desc: "variabel nama === 'Raka'", fn: (c) => c.nama === "Raka" },
+        { desc: "variabel umur === 22 (number)", fn: (c) => c.umur === 22 && typeof c.umur === "number" },
+        { desc: "variabel aktif === true (boolean)", fn: (c) => c.aktif === true }
       ]
     }
   },
@@ -77,14 +81,13 @@ window.JS_MODULES = [
       }
     ],
     exercise: {
-      title: "Jumlahkan dua string angka",
-      prompt: "Buat fungsi <code>tambahString(a, b)</code> yang mengonversi dua string angka menjadi number lalu mengembalikan hasil penjumlahannya.",
-      hint: "Gunakan Number(a) + Number(b).",
-      starter: `function tambahString(a, b) {\n  \n}\n\nconsole.log(tambahString("12", "8"));`,
-      exportNames: ["tambahString"],
+      title: "Ubah teks menjadi angka lalu jumlahkan",
+      prompt: "Sudah tersedia variabel <code>a = \"12\"</code> dan <code>b = \"8\"</code>. Ubah keduanya menjadi <code>number</code> lalu simpan hasil penjumlahannya ke variabel <code>hasil</code> (harus bernilai <code>20</code>).",
+      hint: "const hasil = Number(a) + Number(b);",
+      starter: `const a = "12";\nconst b = "8";\n// Ubah ke number dan simpan ke variabel hasil\nconst hasil = 0;\n\nconsole.log(hasil);`,
+      exportNames: ["hasil"],
       tests: [
-        { desc: "tambahString('12', '8') === 20", fn: (c) => c.tambahString("12", "8") === 20 },
-        { desc: "tambahString('2.5', '1.5') === 4", fn: (c) => c.tambahString("2.5", "1.5") === 4 }
+        { desc: "hasil === 20 (bertipe number)", fn: (c) => c.hasil === 20 && typeof c.hasil === "number" }
       ]
     }
   },
@@ -105,15 +108,13 @@ window.JS_MODULES = [
       }
     ],
     exercise: {
-      title: "Cek kelulusan",
-      prompt: "Buat fungsi <code>lulus(nilai, absen)</code> yang mengembalikan <code>true</code> jika <code>nilai &gt;= 75</code> dan <code>absen &lt;= 3</code>.",
-      hint: "return nilai >= 75 && absen <= 3;",
-      starter: `function lulus(nilai, absen) {\n  \n}\n\nconsole.log(lulus(80, 2));`,
+      title: "Cek syarat kelulusan",
+      prompt: "Diberikan <code>nilai = 80</code> dan <code>absen = 2</code>. Isi variabel <code>lulus</code> dengan ekspresi logika: bernilai <code>true</code> jika <code>nilai &gt;= 75</code> <strong>dan</strong> <code>absen &lt;= 3</code>.",
+      hint: "const lulus = nilai >= 75 && absen <= 3;",
+      starter: `const nilai = 80;\nconst absen = 2;\n// Tulis ekspresi logika di bawah ini\nconst lulus = false;\n\nconsole.log(lulus);`,
       exportNames: ["lulus"],
       tests: [
-        { desc: "lulus(80, 2) === true", fn: (c) => c.lulus(80, 2) === true },
-        { desc: "lulus(74, 0) === false", fn: (c) => c.lulus(74, 0) === false },
-        { desc: "lulus(90, 4) === false", fn: (c) => c.lulus(90, 4) === false }
+        { desc: "lulus === true (boolean)", fn: (c) => c.lulus === true }
       ]
     }
   },
@@ -132,16 +133,13 @@ window.JS_MODULES = [
       }
     ],
     exercise: {
-      title: "Konversi grade nilai",
-      prompt: "Buat fungsi <code>grade(skor)</code>: &ge;85 mengembalikan <code>\"A\"</code>, &ge;70 mengembalikan <code>\"B\"</code>, &ge;55 mengembalikan <code>\"C\"</code>, selainnya <code>\"D\"</code>.",
-      hint: "Cek dari nilai tertinggi ke terendah.",
-      starter: `function grade(skor) {\n  \n}\n\nconsole.log(grade(88));`,
+      title: "Tentukan grade nilai",
+      prompt: "Diberikan <code>skor = 88</code>. Gunakan <code>if / else if / else</code> untuk mengisi variabel <code>grade</code>: &ge;85 = <code>\"A\"</code>, &ge;70 = <code>\"B\"</code>, &ge;55 = <code>\"C\"</code>, selainnya = <code>\"D\"</code>.",
+      hint: "if (skor >= 85) { grade = \"A\"; } else if (skor >= 70) { ... }",
+      starter: `const skor = 88;\nlet grade = "";\n\n// Tulis if / else if / else di sini\n\nconsole.log(grade);`,
       exportNames: ["grade"],
       tests: [
-        { desc: "90 -> A", fn: (c) => c.grade(90) === "A" },
-        { desc: "75 -> B", fn: (c) => c.grade(75) === "B" },
-        { desc: "55 -> C", fn: (c) => c.grade(55) === "C" },
-        { desc: "40 -> D", fn: (c) => c.grade(40) === "D" }
+        { desc: "Untuk skor 88, grade === 'A'", fn: (c) => c.grade === "A" }
       ]
     }
   },
@@ -160,15 +158,13 @@ window.JS_MODULES = [
       }
     ],
     exercise: {
-      title: "Jumlah 1 sampai N",
-      prompt: "Buat fungsi <code>jumlahSampai(n)</code> yang mengembalikan total penjumlahan dari <code>1</code> hingga <code>n</code>.",
-      hint: "Siapkan let total = 0, lalu tambahkan i pada loop for.",
-      starter: `function jumlahSampai(n) {\n  \n}\n\nconsole.log(jumlahSampai(5));`,
-      exportNames: ["jumlahSampai"],
+      title: "Jumlahkan angka 1 sampai 10",
+      prompt: "Gunakan perulangan <code>for</code> untuk menjumlahkan angka dari <code>1</code> sampai <code>10</code> ke dalam variabel <code>total</code> (hasil akhir harus <code>55</code>).",
+      hint: "for (let i = 1; i <= 10; i++) { total += i; }",
+      starter: `let total = 0;\n\n// Tulis loop for di sini\n\nconsole.log(total);`,
+      exportNames: ["total"],
       tests: [
-        { desc: "jumlahSampai(5) === 15", fn: (c) => c.jumlahSampai(5) === 15 },
-        { desc: "jumlahSampai(10) === 55", fn: (c) => c.jumlahSampai(10) === 55 },
-        { desc: "jumlahSampai(0) === 0", fn: (c) => c.jumlahSampai(0) === 0 }
+        { desc: "total === 55", fn: (c) => c.total === 55 }
       ]
     }
   },
@@ -178,7 +174,7 @@ window.JS_MODULES = [
     title: "7. Fungsi & Arrow Function",
     theory: `
       <h2>Membungkus Logika</h2>
-      <p>Fungsi membuat logika dapat dipakai ulang. Arrow function (<code>() => {}</code>) ringkas dan ideal untuk callback. Parameter dapat diberi nilai default seperti <code>l = p</code>.</p>
+      <p>Sekarang kamu mulai membungkus kode ke dalam <strong>fungsi</strong> agar bisa dipakai ulang berkali-kali. Arrow function (<code>() => {}</code>) ringkas dan ideal untuk callback. Parameter dapat diberi nilai default seperti <code>l = p</code>.</p>
     `,
     examples: [
       {
