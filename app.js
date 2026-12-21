@@ -1,16 +1,13 @@
 (() => {
-  const STORAGE_DONE = "js_interaktif_v3_done";
-  const STORAGE_EXERCISE_CODE = "js_interaktif_v3_exercise";
-  const STORAGE_SANDBOX_CODE = "js_interaktif_v3_sandbox";
+  const STORAGE_DONE = "js_interaktif_v4_done";
+  const STORAGE_EXERCISE_CODE = "js_interaktif_v4_exercise";
   const LEVELS = ["Dasar", "Menengah", "Mahir"];
 
   const modules = window.JS_MODULES || [];
   let activeIndex = 0;
-  let editorMode = "exercise"; // "exercise" | "sandbox"
   let doneSet = readJson(STORAGE_DONE, []);
   doneSet = new Set(Array.isArray(doneSet) ? doneSet : []);
   let exerciseCodes = readJson(STORAGE_EXERCISE_CODE, {});
-  let sandboxCodes = readJson(STORAGE_SANDBOX_CODE, {});
 
   const els = {
     brandBtn: document.getElementById("brandBtn"),
@@ -39,16 +36,20 @@
     materiDoneTag: document.getElementById("materiDoneTag"),
     materiTitle: document.getElementById("materiTitle"),
     materiBody: document.getElementById("materiBody"),
-    materiExamples: document.getElementById("materiExamples"),
     goToLatihanBtn: document.getElementById("goToLatihanBtn"),
     prevMateriBtn: document.getElementById("prevMateriBtn"),
     nextMateriBtn: document.getElementById("nextMateriBtn"),
     markDoneMateriBtn: document.getElementById("markDoneMateriBtn"),
 
+    previewLabel: document.getElementById("previewLabel"),
+    runPreviewBtn: document.getElementById("runPreviewBtn"),
+    previewLineNumbers: document.getElementById("previewLineNumbers"),
+    previewHighlight: document.getElementById("previewHighlight"),
+    clearPreviewConsoleBtn: document.getElementById("clearPreviewConsoleBtn"),
+    previewConsoleOutput: document.getElementById("previewConsoleOutput"),
+
     backToMateriBtn: document.getElementById("backToMateriBtn"),
     latihanTitleBadge: document.getElementById("latihanTitleBadge"),
-    modePill: document.getElementById("modePill"),
-    switchModeBtn: document.getElementById("switchModeBtn"),
     latihanLevel: document.getElementById("latihanLevel"),
     latihanPromptTitle: document.getElementById("latihanPromptTitle"),
     latihanPromptBody: document.getElementById("latihanPromptBody"),
@@ -60,7 +61,7 @@
     highlightPre: document.getElementById("highlightPre"),
     codeEditor: document.getElementById("codeEditor"),
     lineNumbers: document.getElementById("lineNumbers"),
-    resetCodeBtn: document.getElementById("resetCodeBtn"),
+    clearEditorBtn: document.getElementById("clearEditorBtn"),
     runCodeBtn: document.getElementById("runCodeBtn"),
     checkTestsBtn: document.getElementById("checkTestsBtn"),
     clearConsoleBtn: document.getElementById("clearConsoleBtn"),
@@ -108,29 +109,26 @@
     );
   }
 
+  function buildLineNumbers(code) {
+    const count = code.split("\n").length;
+    let out = "";
+    for (let i = 1; i <= count; i++) out += i + "\n";
+    return out.trimEnd();
+  }
+
   function syncEditorVisuals() {
     const code = els.codeEditor.value;
     els.highlightPre.innerHTML = highlightJS(code);
     els.highlightPre.scrollTop = els.codeEditor.scrollTop;
     els.highlightPre.scrollLeft = els.codeEditor.scrollLeft;
-
-    const count = code.split("\n").length;
-    let out = "";
-    for (let i = 1; i <= count; i++) out += i + "\n";
-    els.lineNumbers.textContent = out.trimEnd();
+    els.lineNumbers.textContent = buildLineNumbers(code);
     els.lineNumbers.scrollTop = els.codeEditor.scrollTop;
   }
 
-  function saveCurrentCode() {
+  function saveExerciseCode() {
     const id = modules[activeIndex].id;
-    const code = els.codeEditor.value;
-    if (editorMode === "sandbox") {
-      sandboxCodes[id] = code;
-      writeJson(STORAGE_SANDBOX_CODE, sandboxCodes);
-    } else {
-      exerciseCodes[id] = code;
-      writeJson(STORAGE_EXERCISE_CODE, exerciseCodes);
-    }
+    exerciseCodes[id] = els.codeEditor.value;
+    writeJson(STORAGE_EXERCISE_CODE, exerciseCodes);
   }
 
   function setView(name) {
@@ -254,6 +252,52 @@
     updateProgress();
   }
 
+  function formatVal(val) {
+    if (typeof val === "string") return val;
+    if (val instanceof Error) return `${val.name}: ${val.message}`;
+    if (val && typeof val === "object") {
+      try { return JSON.stringify(val); } catch { return String(val); }
+    }
+    return String(val);
+  }
+
+  function appendLogTo(target, type, args) {
+    const div = document.createElement("div");
+    div.className = `log-line log-${type}`;
+    div.textContent = Array.isArray(args) ? args.map(formatVal).join(" ") : String(args);
+    target.appendChild(div);
+    target.scrollTop = target.scrollHeight;
+  }
+
+  function runPreviewCode() {
+    const mod = modules[activeIndex];
+    const ex = mod.examples && mod.examples[0];
+    els.previewConsoleOutput.innerHTML = "";
+    if (!ex) {
+      appendLogTo(els.previewConsoleOutput, "system", "Tidak ada contoh kode pada modul ini.");
+      return;
+    }
+
+    const sandboxConsole = {
+      log: (...a) => appendLogTo(els.previewConsoleOutput, "info", a),
+      info: (...a) => appendLogTo(els.previewConsoleOutput, "info", a),
+      warn: (...a) => appendLogTo(els.previewConsoleOutput, "warn", a),
+      error: (...a) => appendLogTo(els.previewConsoleOutput, "error", a),
+      clear: () => { els.previewConsoleOutput.innerHTML = ""; }
+    };
+
+    try {
+      const fn = new Function("console", `"use strict";\n${ex.code}`);
+      const res = fn(sandboxConsole);
+      if (res !== undefined) appendLogTo(els.previewConsoleOutput, "return", ["=>", res]);
+      if (!els.previewConsoleOutput.children.length) {
+        appendLogTo(els.previewConsoleOutput, "system", "Kode contoh selesai tanpa output console.");
+      }
+    } catch (err) {
+      appendLogTo(els.previewConsoleOutput, "error", [err]);
+    }
+  }
+
   function openMateri(index) {
     activeIndex = Math.max(0, Math.min(modules.length - 1, index));
     const mod = modules[activeIndex];
@@ -265,30 +309,13 @@
     els.materiTitle.textContent = mod.title;
     els.materiBody.innerHTML = mod.theory;
 
-    els.materiExamples.innerHTML = "";
-    if (mod.examples && mod.examples.length) {
-      const heading = document.createElement("h2");
-      heading.textContent = "Contoh Kode";
-      heading.style.fontSize = "21px";
-      heading.style.marginBottom = "14px";
-      els.materiExamples.appendChild(heading);
-
-      mod.examples.forEach((ex) => {
-        const card = document.createElement("div");
-        card.className = "code-card";
-        card.innerHTML = `
-          <div class="code-card-head">
-            <span>${escapeHtml(ex.label)}</span>
-            <button class="btn btn-ghost btn-xs try-example-btn" type="button">Coba di Sandbox</button>
-          </div>
-          <pre><code>${highlightJS(ex.code)}</code></pre>
-        `;
-        card.querySelector(".try-example-btn").addEventListener("click", () => {
-          openWorkspace(activeIndex, "sandbox", ex.code);
-        });
-        els.materiExamples.appendChild(card);
-      });
-    }
+    const ex = mod.examples && mod.examples[0];
+    const code = ex ? ex.code : "// Belum ada contoh kode.";
+    els.previewLabel.textContent = ex ? ex.label : "Contoh Kode";
+    els.previewHighlight.innerHTML = highlightJS(code);
+    els.previewLineNumbers.textContent = buildLineNumbers(code);
+    els.previewConsoleOutput.innerHTML = "";
+    appendLogTo(els.previewConsoleOutput, "system", "Klik 'Jalankan Contoh' untuk melihat output kode di atas.");
 
     els.prevMateriBtn.disabled = activeIndex === 0;
     els.nextMateriBtn.disabled = activeIndex === modules.length - 1;
@@ -298,111 +325,63 @@
     updateProgress();
   }
 
-  function openWorkspace(index, mode = "exercise", sandboxSeed = null) {
+  function openLatihan(index) {
     activeIndex = Math.max(0, Math.min(modules.length - 1, index));
-    editorMode = mode;
     const mod = modules[activeIndex];
     const ex = mod.exercise;
 
     els.latihanTitleBadge.textContent = mod.title;
     els.latihanLevel.textContent = mod.level;
+    els.latihanPromptTitle.textContent = ex.title;
+    els.latihanPromptBody.innerHTML = `<p>${ex.prompt}</p>`;
 
-    if (mode === "sandbox") {
-      els.modePill.textContent = "Mode Sandbox";
-      els.modePill.className = "mode-pill sandbox";
-      els.switchModeBtn.textContent = "Pindah ke Latihan";
-      els.latihanPromptTitle.textContent = "Ruang Eksperimen Bebas";
-      els.latihanPromptBody.innerHTML =
-        `<p>Kode di sini tersimpan terpisah dari jawaban latihanmu. Silakan ubah dan tekan <strong>Jalankan</strong> (Ctrl+Enter).</p>`;
-      els.toggleHintBtn.hidden = true;
-      els.hintText.hidden = true;
-      els.checkTestsBtn.hidden = true;
-      els.testResults.hidden = true;
-      els.latihanNextModuleBtn.hidden = true;
+    els.hintText.hidden = true;
+    els.hintText.textContent = ex.hint || "Baca kembali materi dan contoh kode di modul.";
+    els.toggleHintBtn.textContent = "Tampilkan Petunjuk";
 
-      els.codeEditor.value =
-        sandboxSeed !== null ? sandboxSeed : (sandboxCodes[mod.id] ?? mod.examples?.[0]?.code ?? "");
-      saveCurrentCode();
-    } else {
-      els.modePill.textContent = "Mode Latihan";
-      els.modePill.className = "mode-pill";
-      els.switchModeBtn.textContent = "Pindah ke Sandbox";
-      els.latihanPromptTitle.textContent = ex.title;
-      els.latihanPromptBody.innerHTML = `<p>${ex.prompt}</p>`;
-      els.toggleHintBtn.hidden = false;
-      els.hintText.hidden = true;
-      els.hintText.textContent = ex.hint || "Baca kembali contoh kode pada materi.";
-      els.toggleHintBtn.textContent = "Tampilkan Petunjuk";
-      els.checkTestsBtn.hidden = false;
-      els.testResults.hidden = true;
-      els.testResults.innerHTML = "";
-      els.latihanNextModuleBtn.hidden = !doneSet.has(mod.id) || activeIndex === modules.length - 1;
+    els.testResults.hidden = true;
+    els.testResults.innerHTML = "";
+    els.latihanNextModuleBtn.hidden = !doneSet.has(mod.id) || activeIndex === modules.length - 1;
 
-      els.codeEditor.value = exerciseCodes[mod.id] ?? ex.starter;
-    }
-
+    // Editor latihan benar-benar kosong kecuali user sudah pernah menulis jawaban sendiri
+    els.codeEditor.value = exerciseCodes[mod.id] ?? "";
     syncEditorVisuals();
-    clearConsole();
-    appendLog(
-      "system",
-      mode === "sandbox"
-        ? "Mode Sandbox aktif: eksperimen di sini tidak menimpa kode latihan."
-        : "Tekan Jalankan (Ctrl+Enter) untuk melihat output, atau Cek Jawaban untuk menguji latihan."
-    );
+
+    els.consoleOutput.innerHTML = "";
+    appendLogTo(els.consoleOutput, "system", "Editor bersih. Tulis kodemu lalu tekan Jalankan atau Cek Jawaban.");
 
     setView("latihan");
   }
 
-  function formatVal(val) {
-    if (typeof val === "string") return val;
-    if (val instanceof Error) return `${val.name}: ${val.message}`;
-    if (val && typeof val === "object") {
-      try { return JSON.stringify(val); } catch { return String(val); }
-    }
-    return String(val);
-  }
-
-  function appendLog(type, args) {
-    const div = document.createElement("div");
-    div.className = `log-line log-${type}`;
-    div.textContent = Array.isArray(args) ? args.map(formatVal).join(" ") : String(args);
-    els.consoleOutput.appendChild(div);
-    els.consoleOutput.scrollTop = els.consoleOutput.scrollHeight;
-  }
-
-  function clearConsole() {
+  function runUserCode() {
     els.consoleOutput.innerHTML = "";
-  }
-
-  function runCode() {
-    clearConsole();
-    saveCurrentCode();
+    saveExerciseCode();
     const code = els.codeEditor.value;
 
     const sandboxConsole = {
-      log: (...a) => appendLog("info", a),
-      info: (...a) => appendLog("info", a),
-      warn: (...a) => appendLog("warn", a),
-      error: (...a) => appendLog("error", a),
-      clear: clearConsole
+      log: (...a) => appendLogTo(els.consoleOutput, "info", a),
+      info: (...a) => appendLogTo(els.consoleOutput, "info", a),
+      warn: (...a) => appendLogTo(els.consoleOutput, "warn", a),
+      error: (...a) => appendLogTo(els.consoleOutput, "error", a),
+      clear: () => { els.consoleOutput.innerHTML = ""; }
     };
 
     try {
       const fn = new Function("console", `"use strict";\n${code}`);
       const res = fn(sandboxConsole);
-      if (res !== undefined) appendLog("return", ["=>", res]);
+      if (res !== undefined) appendLogTo(els.consoleOutput, "return", ["=>", res]);
       if (!els.consoleOutput.children.length) {
-        appendLog("system", "Kode selesai dieksekusi tanpa output console.");
+        appendLogTo(els.consoleOutput, "system", "Kode selesai dieksekusi tanpa output console.");
       }
     } catch (err) {
-      appendLog("error", [err]);
+      appendLogTo(els.consoleOutput, "error", [err]);
     }
   }
 
   async function checkTests() {
     const mod = modules[activeIndex];
     const ex = mod.exercise;
-    saveCurrentCode();
+    saveExerciseCode();
     const code = els.codeEditor.value;
 
     els.testResults.hidden = false;
@@ -427,7 +406,7 @@
       ctx = fn(captureConsole);
     } catch (err) {
       els.testResults.innerHTML = `<div class="test-fail">Error sintaks/runtime: ${escapeHtml(err.message)}</div>`;
-      appendLog("error", [err]);
+      appendLogTo(els.consoleOutput, "error", [err]);
       return;
     }
 
@@ -455,12 +434,12 @@
       doneSet.add(mod.id);
       writeJson(STORAGE_DONE, [...doneSet]);
       updateProgress();
-      appendLog("info", [`Semua test lulus (${passed}/${ex.tests.length}). Modul ditandai selesai.`]);
+      appendLogTo(els.consoleOutput, "info", [`Semua test lulus (${passed}/${ex.tests.length}). Modul selesai!`]);
       if (activeIndex < modules.length - 1) {
         els.latihanNextModuleBtn.hidden = false;
       }
     } else {
-      appendLog("warn", [`${passed}/${ex.tests.length} test lulus. Periksa kembali kodemu.`]);
+      appendLogTo(els.consoleOutput, "warn", [`${passed}/${ex.tests.length} test lulus. Periksa kembali kodemu.`]);
     }
   }
 
@@ -492,18 +471,12 @@
   els.resetAllBtn.addEventListener("click", () => {
     doneSet.clear();
     exerciseCodes = {};
-    sandboxCodes = {};
     writeJson(STORAGE_DONE, []);
     writeJson(STORAGE_EXERCISE_CODE, {});
-    writeJson(STORAGE_SANDBOX_CODE, {});
     renderHome();
   });
 
-  els.goToLatihanBtn.addEventListener("click", () => openWorkspace(activeIndex, "exercise"));
-  els.switchModeBtn.addEventListener("click", () => {
-    const nextMode = editorMode === "exercise" ? "sandbox" : "exercise";
-    openWorkspace(activeIndex, nextMode);
-  });
+  els.goToLatihanBtn.addEventListener("click", () => openLatihan(activeIndex));
   els.prevMateriBtn.addEventListener("click", () => openMateri(activeIndex - 1));
   els.nextMateriBtn.addEventListener("click", () => openMateri(activeIndex + 1));
   els.markDoneMateriBtn.addEventListener("click", () => {
@@ -512,6 +485,14 @@
     else doneSet.add(id);
     writeJson(STORAGE_DONE, [...doneSet]);
     openMateri(activeIndex);
+  });
+
+  els.runPreviewBtn.addEventListener("click", runPreviewCode);
+  els.clearPreviewConsoleBtn.addEventListener("click", () => {
+    els.previewConsoleOutput.innerHTML = "";
+  });
+  els.previewHighlight.addEventListener("scroll", () => {
+    els.previewLineNumbers.scrollTop = els.previewHighlight.scrollTop;
   });
 
   els.backToMateriBtn.addEventListener("click", () => openMateri(activeIndex));
@@ -524,7 +505,7 @@
 
   els.codeEditor.addEventListener("input", () => {
     syncEditorVisuals();
-    saveCurrentCode();
+    saveExerciseCode();
   });
   els.codeEditor.addEventListener("scroll", () => {
     els.highlightPre.scrollTop = els.codeEditor.scrollTop;
@@ -539,23 +520,23 @@
       els.codeEditor.value = els.codeEditor.value.slice(0, s) + "  " + els.codeEditor.value.slice(end);
       els.codeEditor.selectionStart = els.codeEditor.selectionEnd = s + 2;
       syncEditorVisuals();
-      saveCurrentCode();
+      saveExerciseCode();
     } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
       e.preventDefault();
-      runCode();
+      runUserCode();
     }
   });
 
-  els.resetCodeBtn.addEventListener("click", () => {
-    const mod = modules[activeIndex];
-    els.codeEditor.value =
-      editorMode === "sandbox" ? (mod.examples?.[0]?.code ?? "") : mod.exercise.starter;
+  els.clearEditorBtn.addEventListener("click", () => {
+    els.codeEditor.value = "";
     syncEditorVisuals();
-    saveCurrentCode();
+    saveExerciseCode();
   });
-  els.runCodeBtn.addEventListener("click", runCode);
+  els.runCodeBtn.addEventListener("click", runUserCode);
   els.checkTestsBtn.addEventListener("click", checkTests);
-  els.clearConsoleBtn.addEventListener("click", clearConsole);
+  els.clearConsoleBtn.addEventListener("click", () => {
+    els.consoleOutput.innerHTML = "";
+  });
 
   // Init
   renderHome();
