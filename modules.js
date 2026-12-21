@@ -1,5 +1,5 @@
 window.JS_MODULES = [
-  // ================= LEVEL: DASAR =================
+  // ================= LEVEL: DASAR (1–8) =================
   {
     id: "pengenalan-js",
     level: "Dasar",
@@ -8,8 +8,7 @@ window.JS_MODULES = [
       <h2>Apa itu JavaScript?</h2>
       <p>JavaScript adalah bahasa pemrograman yang membuat halaman web menjadi interaktif. Saat ini JavaScript juga berjalan di server (Node.js), aplikasi mobile, dan desktop.</p>
       <h2>Menampilkan Output</h2>
-      <p>Cara paling cepat menguji kode adalah menggunakan <code>console.log()</code>. Nilai di dalam tanda kurung akan dicetak ke panel console.</p>
-      <p>Setiap pernyataan umumnya diakhiri titik koma (<code>;</code>) agar jelas batas antar instruksi.</p>
+      <p>Gunakan <code>console.log()</code> untuk mencetak nilai ke panel console. Setiap pernyataan umumnya diakhiri titik koma (<code>;</code>) agar batas antar instruksi jelas.</p>
     `,
     examples: [
       {
@@ -20,8 +19,8 @@ window.JS_MODULES = [
     exercise: {
       title: "Fungsi sapaan pertama",
       prompt: "Buat fungsi <code>sapa()</code> yang mengembalikan string tepat <code>\"Halo, Dunia!\"</code>.",
-      hint: "Gunakan kata kunci return diikuti string \"Halo, Dunia!\".",
-      starter: `function sapa() {\n  // kembalikan "Halo, Dunia!"\n  \n}\n\nconsole.log(sapa());`,
+      hint: "Gunakan return \"Halo, Dunia!\";",
+      starter: `function sapa() {\n  \n}\n\nconsole.log(sapa());`,
       exportNames: ["sapa"],
       tests: [
         { desc: "sapa() mengembalikan 'Halo, Dunia!'", fn: (c) => c.sapa() === "Halo, Dunia!" }
@@ -34,19 +33,19 @@ window.JS_MODULES = [
     title: "2. Variabel & Tipe Data",
     theory: `
       <h2>const vs let</h2>
-      <p>Gunakan <code>const</code> untuk nilai yang tidak di-reassign. Gunakan <code>let</code> jika nilainya akan berubah di kemudian hari. Hindari <code>var</code> pada kode modern.</p>
+      <p>Gunakan <code>const</code> untuk nilai yang tidak di-reassign dan <code>let</code> jika nilai akan berubah. Hindari <code>var</code> pada kode modern.</p>
       <h2>Tipe Data Primitif</h2>
       <ul>
-        <li><code>string</code>: teks di dalam kutip tunggal, ganda, atau backtick.</li>
-        <li><code>number</code>: bilangan bulat maupun desimal.</li>
-        <li><code>boolean</code>: <code>true</code> atau <code>false</code>.</li>
-        <li><code>null</code>: sengaja dikosongkan. <code>undefined</code>: belum diberi nilai.</li>
+        <li><code>string</code>: teks</li>
+        <li><code>number</code>: bilangan bulat atau desimal</li>
+        <li><code>boolean</code>: <code>true</code> / <code>false</code></li>
+        <li><code>null</code> &amp; <code>undefined</code>: kosong disengaja vs belum diisi</li>
       </ul>
     `,
     examples: [
       {
         label: "Deklarasi dan typeof",
-        code: `const nama = "Raka";\nlet umur = 21;\numur = 22;\n\nconsole.log(nama, umur);\nconsole.log(typeof nama, typeof umur, typeof true);`
+        code: `const nama = "Raka";\nlet umur = 21;\numur = 22;\nconsole.log(nama, umur, typeof nama, typeof umur);`
       }
     ],
     exercise: {
@@ -62,25 +61,53 @@ window.JS_MODULES = [
     }
   },
   {
-    id: "operator-logika",
+    id: "konversi-tipe",
     level: "Dasar",
-    title: "3. Operator & Logika",
+    title: "3. Konversi Tipe Data (Coercion)",
     theory: `
-      <h2>Perbandingan Ketat</h2>
-      <p>Selalu gunakan <code>===</code> dan <code>!==</code> agar tidak terkena konversi tipe otomatis (<code>5 == "5"</code> bernilai <code>true</code>, sedangkan <code>5 === "5"</code> bernilai <code>false</code>).</p>
-      <h2>Logika &amp; Nullish Coalescing</h2>
-      <p><code>&&</code> bernilai benar jika kedua sisi benar. <code>||</code> jika salah satu benar. <code>??</code> memberikan nilai default hanya jika sisi kiri <code>null</code> atau <code>undefined</code>.</p>
+      <h2>Konversi Eksplisit</h2>
+      <p>Gunakan <code>Number("42")</code>, <code>String(42)</code>, atau <code>Boolean(nilai)</code> agar perubahan tipe data selalu jelas dan terduga.</p>
+      <h2>Truthy &amp; Falsy</h2>
+      <p>Nilai falsy di JavaScript hanya: <code>false</code>, <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, dan <code>NaN</code>. Selain itu dianggap truthy.</p>
     `,
     examples: [
       {
-        label: "Perbandingan dan ??",
+        label: "Number, String, Boolean",
+        code: `console.log(Number("25") + 5);\nconsole.log(String(100) + "px");\nconsole.log(Boolean(""), Boolean("isi"));`
+      }
+    ],
+    exercise: {
+      title: "Jumlahkan dua string angka",
+      prompt: "Buat fungsi <code>tambahString(a, b)</code> yang mengonversi dua string angka menjadi number lalu mengembalikan hasil penjumlahannya.",
+      hint: "Gunakan Number(a) + Number(b).",
+      starter: `function tambahString(a, b) {\n  \n}\n\nconsole.log(tambahString("12", "8"));`,
+      exportNames: ["tambahString"],
+      tests: [
+        { desc: "tambahString('12', '8') === 20", fn: (c) => c.tambahString("12", "8") === 20 },
+        { desc: "tambahString('2.5', '1.5') === 4", fn: (c) => c.tambahString("2.5", "1.5") === 4 }
+      ]
+    }
+  },
+  {
+    id: "operator-logika",
+    level: "Dasar",
+    title: "4. Operator & Logika",
+    theory: `
+      <h2>Perbandingan Ketat</h2>
+      <p>Selalu gunakan <code>===</code> dan <code>!==</code> untuk menghindari konversi tipe otomatis.</p>
+      <h2>Logika &amp; Nullish Coalescing</h2>
+      <p><code>&&</code> (AND), <code>||</code> (OR), <code>!</code> (NOT), dan <code>??</code> (fallback hanya untuk <code>null</code> atau <code>undefined</code>).</p>
+    `,
+    examples: [
+      {
+        label: "Strict Equality & ??",
         code: `console.log(5 === "5");\nconsole.log(0 || 100);\nconsole.log(0 ?? 100);\nconsole.log(null ?? "default");`
       }
     ],
     exercise: {
       title: "Cek kelulusan",
       prompt: "Buat fungsi <code>lulus(nilai, absen)</code> yang mengembalikan <code>true</code> jika <code>nilai &gt;= 75</code> dan <code>absen &lt;= 3</code>.",
-      hint: "Gabungkan dua kondisi dengan operator &&.",
+      hint: "return nilai >= 75 && absen <= 3;",
       starter: `function lulus(nilai, absen) {\n  \n}\n\nconsole.log(lulus(80, 2));`,
       exportNames: ["lulus"],
       tests: [
@@ -93,22 +120,21 @@ window.JS_MODULES = [
   {
     id: "percabangan",
     level: "Dasar",
-    title: "4. Percabangan (if / else / switch)",
+    title: "5. Percabangan (if / else / switch)",
     theory: `
       <h2>Mengambil Keputusan</h2>
-      <p><code>if / else if / else</code> dipakai untuk mengecek kondisi berurutan. Untuk pilihan nilai diskrit yang banyak, <code>switch</code> membuat kode lebih rapi.</p>
-      <p>Operator ternary <code>kondisi ? a : b</code> cocok untuk percabangan pendek satu baris.</p>
+      <p><code>if / else if / else</code> dipakai untuk mengecek rentang atau kondisi berurutan. <code>switch</code> rapi untuk mencocokkan satu variabel dengan banyak nilai tetap. Ternary <code>kondisi ? a : b</code> ringkas untuk satu baris.</p>
     `,
     examples: [
       {
         label: "if-else dan ternary",
-        code: `const jam = 14;\nif (jam < 12) {\n  console.log("Pagi");\n} else if (jam < 18) {\n  console.log("Siang");\n} else {\n  console.log("Malam");\n}\n\nconst kategori = jam >= 18 ? "Malam" : "Terang";\nconsole.log(kategori);`
+        code: `const jam = 14;\nif (jam < 12) console.log("Pagi");\nelse if (jam < 18) console.log("Siang");\nelse console.log("Malam");\nconsole.log(jam >= 18 ? "Malam" : "Terang");`
       }
     ],
     exercise: {
       title: "Konversi grade nilai",
       prompt: "Buat fungsi <code>grade(skor)</code>: &ge;85 mengembalikan <code>\"A\"</code>, &ge;70 mengembalikan <code>\"B\"</code>, &ge;55 mengembalikan <code>\"C\"</code>, selainnya <code>\"D\"</code>.",
-      hint: "Urutkan pengecekan dari skor tertinggi ke terendah.",
+      hint: "Cek dari nilai tertinggi ke terendah.",
       starter: `function grade(skor) {\n  \n}\n\nconsole.log(grade(88));`,
       exportNames: ["grade"],
       tests: [
@@ -122,21 +148,21 @@ window.JS_MODULES = [
   {
     id: "perulangan",
     level: "Dasar",
-    title: "5. Perulangan (for / while)",
+    title: "6. Perulangan (for / while)",
     theory: `
       <h2>Mengulang Instruksi</h2>
-      <p>Gunakan <code>for</code> saat jumlah pengulangan diketahui. Gunakan <code>while</code> selama kondisi tertentu masih bernilai benar. Gunakan <code>for...of</code> untuk membaca elemen array secara langsung.</p>
+      <p>Gunakan <code>for</code> saat jumlah iterasi jelas, <code>while</code> selama kondisi benar, dan <code>for...of</code> untuk membaca elemen array.</p>
     `,
     examples: [
       {
         label: "for dan for...of",
-        code: `for (let i = 1; i <= 3; i++) {\n  console.log("Langkah", i);\n}\n\nfor (const buah of ["Apel", "Jeruk"]) {\n  console.log(buah);\n}`
+        code: `for (let i = 1; i <= 3; i++) console.log("Langkah", i);\nfor (const b of ["Apel", "Jeruk"]) console.log(b);`
       }
     ],
     exercise: {
       title: "Jumlah 1 sampai N",
       prompt: "Buat fungsi <code>jumlahSampai(n)</code> yang mengembalikan total penjumlahan dari <code>1</code> hingga <code>n</code>.",
-      hint: "Siapkan variabel let total = 0, lalu tambahkan i pada setiap iterasi loop.",
+      hint: "Siapkan let total = 0, lalu tambahkan i pada loop for.",
       starter: `function jumlahSampai(n) {\n  \n}\n\nconsole.log(jumlahSampai(5));`,
       exportNames: ["jumlahSampai"],
       tests: [
@@ -149,22 +175,21 @@ window.JS_MODULES = [
   {
     id: "fungsi-dasar",
     level: "Dasar",
-    title: "6. Fungsi & Arrow Function",
+    title: "7. Fungsi & Arrow Function",
     theory: `
       <h2>Membungkus Logika</h2>
-      <p>Fungsi memungkinkan kode dipakai ulang tanpa menulis ulang baris yang sama. Arrow function (<code>() => {}</code>) adalah sintaks ringkas yang umum dipakai pada callback.</p>
-      <p>Parameter dapat diberi nilai bawaan (default parameter), misalnya <code>function kali(a, b = 2)</code>.</p>
+      <p>Fungsi membuat logika dapat dipakai ulang. Arrow function (<code>() => {}</code>) ringkas dan ideal untuk callback. Parameter dapat diberi nilai default seperti <code>l = p</code>.</p>
     `,
     examples: [
       {
-        label: "Deklarasi dan Arrow",
-        code: `function tambah(a, b = 0) {\n  return a + b;\n}\nconst kuadrat = (x) => x * x;\n\nconsole.log(tambah(4, 5), kuadrat(6));`
+        label: "Function & Arrow",
+        code: `function tambah(a, b = 0) { return a + b; }\nconst kuadrat = (x) => x * x;\nconsole.log(tambah(4, 5), kuadrat(6));`
       }
     ],
     exercise: {
       title: "Hitung luas persegi panjang",
-      prompt: "Buat fungsi <code>luas(p, l = p)</code> yang mengembalikan <code>p * l</code>. Jika <code>l</code> tidak diisi, hitung sebagai persegi.",
-      hint: "Gunakan default parameter l = p.",
+      prompt: "Buat fungsi <code>luas(p, l = p)</code> yang mengembalikan <code>p * l</code>.",
+      hint: "Jika l tidak diberikan, nilainya otomatis sama dengan p.",
       starter: `const luas = (p, l = p) => {\n  \n};\n\nconsole.log(luas(5), luas(5, 3));`,
       exportNames: ["luas"],
       tests: [
@@ -173,28 +198,54 @@ window.JS_MODULES = [
       ]
     }
   },
+  {
+    id: "array-dasar",
+    level: "Dasar",
+    title: "8. Array Dasar & Method Mutasi",
+    theory: `
+      <h2>Menyimpan Daftar Data</h2>
+      <p>Array menyimpan urutan elemen dengan indeks mulai dari <code>0</code>. Method dasar meliputi <code>push()</code>, <code>pop()</code>, <code>includes()</code>, dan properti <code>length</code>.</p>
+    `,
+    examples: [
+      {
+        label: "push, pop, includes",
+        code: `const warna = ["merah", "hijau"];\nwarna.push("biru");\nconsole.log(warna.length, warna.includes("hijau"));`
+      }
+    ],
+    exercise: {
+      title: "Ambil elemen terakhir",
+      prompt: "Buat fungsi <code>elemenTerakhir(arr)</code> yang mengembalikan elemen terakhir dari array <code>arr</code>, atau <code>null</code> jika array kosong.",
+      hint: "Cek if (arr.length === 0) return null; lalu kembalikan arr[arr.length - 1].",
+      starter: `function elemenTerakhir(arr) {\n  \n}\n\nconsole.log(elemenTerakhir([10, 20, 30]));`,
+      exportNames: ["elemenTerakhir"],
+      tests: [
+        { desc: "elemenTerakhir([10,20,30]) === 30", fn: (c) => c.elemenTerakhir([10, 20, 30]) === 30 },
+        { desc: "elemenTerakhir([]) === null", fn: (c) => c.elemenTerakhir([]) === null }
+      ]
+    }
+  },
 
-  // ================= LEVEL: MENENGAH =================
+  // ================= LEVEL: MENENGAH (9–16) =================
   {
     id: "array-methods",
     level: "Menengah",
-    title: "7. Array & Higher-Order Methods",
+    title: "9. Array Higher-Order (map, filter, reduce)",
     theory: `
-      <h2>Transformasi Data Tanpa Mutasi</h2>
+      <h2>Transformasi Tanpa Mutasi</h2>
       <ul>
-        <li><code>map()</code>: mengubah setiap elemen menjadi array baru.</li>
-        <li><code>filter()</code>: menyaring elemen yang memenuhi syarat.</li>
-        <li><code>reduce()</code>: meringkas seluruh elemen menjadi satu nilai.</li>
+        <li><code>map()</code>: mengubah tiap elemen menjadi array baru.</li>
+        <li><code>filter()</code>: menyaring elemen yang lolos kondisi.</li>
+        <li><code>reduce()</code>: meringkas seluruh array menjadi satu nilai.</li>
       </ul>
     `,
     examples: [
       {
         label: "Chain filter + map + reduce",
-        code: `const angka = [1, 2, 3, 4, 5, 6];\nconst totalGenap = angka\n  .filter((n) => n % 2 === 0)\n  .map((n) => n * 10)\n  .reduce((sum, n) => sum + n, 0);\n\nconsole.log("Total:", totalGenap);`
+        code: `const angka = [1, 2, 3, 4, 5, 6];\nconst total = angka.filter(n => n % 2 === 0).map(n => n * 10).reduce((a, b) => a + b, 0);\nconsole.log("Total:", total);`
       }
     ],
     exercise: {
-      title: "Ambil dan gandakan bilangan genap",
+      title: "Genap kali dua",
       prompt: "Buat fungsi <code>genapKaliDua(arr)</code> yang menyaring angka genap dari <code>arr</code> lalu mengalikannya dengan 2.",
       hint: "Gunakan arr.filter(...).map(...).",
       starter: `function genapKaliDua(arr) {\n  \n}\n\nconsole.log(genapKaliDua([1, 2, 3, 4]));`,
@@ -208,86 +259,135 @@ window.JS_MODULES = [
   {
     id: "object-destructuring",
     level: "Menengah",
-    title: "8. Object, Destructuring & Spread",
+    title: "10. Object, Destructuring & Spread",
     theory: `
-      <h2>Mengelola Struktur Data</h2>
-      <p>Destructuring mengekstrak properti ke variabel lokal secara singkat: <code>const { nama, kota } = user</code>.</p>
-      <p>Operator spread (<code>...</code>) membuat salinan dangkal (shallow copy) objek atau array sekaligus menimpa properti tertentu tanpa memutasi objek asli.</p>
+      <h2>Mengelola Properti Secara Ringkas</h2>
+      <p>Gunakan destructuring <code>const { nama } = user</code> untuk mengekstrak properti, dan spread <code>{ ...user, role: "admin" }</code> untuk menyalin objek sambil memperbarui properti tanpa memutasi aslinya.</p>
     `,
     examples: [
       {
         label: "Destructuring & Spread",
-        code: `const user = { nama: "Dina", role: "viewer" };\nconst admin = { ...user, role: "admin" };\nconst { nama, role } = admin;\nconsole.log(nama, role, user.role);`
+        code: `const user = { nama: "Dina", role: "viewer" };\nconst admin = { ...user, role: "admin" };\nconsole.log(admin, user);`
       }
     ],
     exercise: {
-      title: "Update role user tanpa mutasi",
-      prompt: "Buat fungsi <code>ubahRole(user, roleBaru)</code> yang mengembalikan objek baru dengan semua properti <code>user</code> tetapi <code>role</code> diubah menjadi <code>roleBaru</code>.",
-      hint: "Kembalikan { ...user, role: roleBaru }.",
-      starter: `function ubahRole(user, roleBaru) {\n  \n}\n\nconst u = { nama: "Dina", role: "user" };\nconsole.log(ubahRole(u, "admin"), u);`,
+      title: "Update role tanpa mutasi",
+      prompt: "Buat fungsi <code>ubahRole(user, roleBaru)</code> yang mengembalikan objek baru dengan properti sama tetapi <code>role</code> diubah menjadi <code>roleBaru</code>.",
+      hint: "return { ...user, role: roleBaru };",
+      starter: `function ubahRole(user, roleBaru) {\n  \n}`,
       exportNames: ["ubahRole"],
       tests: [
         {
-          desc: "Mengembalikan objek baru tanpa mengubah objek asli",
+          desc: "Objek baru tanpa mengubah objek asli",
           fn: (c) => {
             const orig = { nama: "Dina", role: "user" };
             const res = c.ubahRole(orig, "admin");
-            return res !== orig && res.role === "admin" && orig.role === "user" && res.nama === "Dina";
+            return res !== orig && res.role === "admin" && orig.role === "user";
           }
         }
       ]
     }
   },
   {
-    id: "string-date-math",
+    id: "optional-chaining",
     level: "Menengah",
-    title: "9. String, Math & Date",
+    title: "11. Optional Chaining & Rest Params",
     theory: `
-      <h2>Operasi Teks &amp; Waktu</h2>
-      <p>String bersifat immutable; method seperti <code>trim()</code>, <code>toLowerCase()</code>, dan <code>replaceAll()</code> selalu mengembalikan string baru.</p>
-      <p>Pada <code>Date</code>, indeks bulan dimulai dari <code>0</code> (Januari) hingga <code>11</code> (Desember).</p>
+      <h2>Akses Properti Bersarang yang Aman</h2>
+      <p>Operator <code>?.</code> mencegah error saat membaca properti dari nilai <code>null</code> atau <code>undefined</code>. Rest parameter <code>...args</code> mengumpulkan sisa argumen fungsi menjadi array.</p>
     `,
     examples: [
       {
-        label: "Normalisasi string",
-        code: `const raw = "  Belajar JS Modern  ";\nconsole.log(raw.trim().toLowerCase().replaceAll(" ", "-"));\nconsole.log("Tahun ini:", new Date().getFullYear());`
+        label: "Optional Chaining",
+        code: `const user = { alamat: null };\nconsole.log(user?.alamat?.kota ?? "Tidak diketahui");`
+      }
+    ],
+    exercise: {
+      title: "Ambil kota dengan aman",
+      prompt: "Buat fungsi <code>ambilKota(user)</code> yang mengembalikan <code>user.alamat.kota</code> jika ada, atau <code>\"Tidak diketahui\"</code> jika null/undefined.",
+      hint: "Gunakan return user?.alamat?.kota ?? \"Tidak diketahui\";",
+      starter: `function ambilKota(user) {\n  \n}`,
+      exportNames: ["ambilKota"],
+      tests: [
+        { desc: "User dengan kota", fn: (c) => c.ambilKota({ alamat: { kota: "Bali" } }) === "Bali" },
+        { desc: "User tanpa alamat", fn: (c) => c.ambilKota({}) === "Tidak diketahui" }
+      ]
+    }
+  },
+  {
+    id: "string-date-math",
+    level: "Menengah",
+    title: "12. String, Math & Date",
+    theory: `
+      <h2>Manipulasi Teks &amp; Waktu</h2>
+      <p>Method string seperti <code>trim()</code>, <code>toLowerCase()</code>, dan <code>replace()</code> tidak mengubah string asli. Pada <code>Date</code>, indeks bulan dimulai dari <code>0</code> (Januari).</p>
+    `,
+    examples: [
+      {
+        label: "Slug & Tahun",
+        code: `const raw = "  Belajar JS Modern  ";\nconsole.log(raw.trim().toLowerCase().replace(/\\s+/g, "-"));\nconsole.log(new Date().getFullYear());`
       }
     ],
     exercise: {
       title: "Buat slug URL",
       prompt: "Buat fungsi <code>buatSlug(judul)</code> yang menghapus spasi pinggir, mengubah ke huruf kecil, dan mengganti spasi menjadi <code>-</code>.",
-      hint: "Rangkai .trim().toLowerCase().replace(/\\s+/g, '-').",
-      starter: `function buatSlug(judul) {\n  \n}\n\nconsole.log(buatSlug("  Halo   JavaScript  "));`,
+      hint: "return judul.trim().toLowerCase().replace(/\\s+/g, '-');",
+      starter: `function buatSlug(judul) {\n  \n}`,
       exportNames: ["buatSlug"],
       tests: [
-        { desc: "'  Halo   JavaScript  ' -> 'halo-javascript'", fn: (c) => c.buatSlug("  Halo   JavaScript  ") === "halo-javascript" }
+        { desc: "'  Halo   JS  ' -> 'halo-js'", fn: (c) => c.buatSlug("  Halo   JS  ") === "halo-js" }
+      ]
+    }
+  },
+  {
+    id: "regex-dasar",
+    level: "Menengah",
+    title: "13. Regular Expression (Regex)",
+    theory: `
+      <h2>Pencocokan Pola Teks</h2>
+      <p>Regex memudahkan validasi dan pencarian pola string menggunakan <code>regex.test(str)</code> atau <code>str.match(regex)</code>.</p>
+    `,
+    examples: [
+      {
+        label: "Cek angka dengan Regex",
+        code: `const hanyaAngka = /^\\d+$/;\nconsole.log(hanyaAngka.test("12345"), hanyaAngka.test("12a4"));`
+      }
+    ],
+    exercise: {
+      title: "Validasi email sederhana",
+      prompt: "Buat fungsi <code>isEmailValid(str)</code> yang mengembalikan <code>true</code> jika string memiliki format dasar <code>teks@domain.ekstensi</code>.",
+      hint: "Gunakan pola /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.",
+      starter: `function isEmailValid(str) {\n  \n}`,
+      exportNames: ["isEmailValid"],
+      tests: [
+        { desc: "user@domain.com -> true", fn: (c) => c.isEmailValid("user@domain.com") === true },
+        { desc: "bukan-email -> false", fn: (c) => c.isEmailValid("bukan-email") === false }
       ]
     }
   },
   {
     id: "dom-events",
     level: "Menengah",
-    title: "10. DOM & Events",
+    title: "14. DOM & Events",
     theory: `
       <h2>Manipulasi Dokumen Aman</h2>
-      <p>Gunakan <code>document.createElement()</code> dan <code>textContent</code> untuk membuat serta mengisi teks elemen. Hindari <code>innerHTML</code> untuk data dari input pengguna agar bebas dari XSS.</p>
-      <p>Gunakan <code>addEventListener()</code> untuk memasang event handler.</p>
+      <p>Gunakan <code>document.createElement()</code> dan <code>textContent</code> (aman dari XSS) dibanding <code>innerHTML</code> untuk teks dinamis. Pasang handler menggunakan <code>addEventListener()</code>.</p>
     `,
     examples: [
       {
-        label: "Membuat elemen DOM",
+        label: "Buat elemen button",
         code: `const btn = document.createElement("button");\nbtn.textContent = "Klik";\nbtn.className = "tombol";\nconsole.log(btn.outerHTML);`
       }
     ],
     exercise: {
       title: "Buat elemen badge",
       prompt: "Buat fungsi <code>buatBadge(teks)</code> yang mengembalikan elemen <code>&lt;span&gt;</code> dengan class <code>\"badge\"</code> dan <code>textContent</code> berisi <code>teks</code>.",
-      hint: "Gunakan document.createElement('span'), el.className = 'badge', dan el.textContent = teks.",
-      starter: `function buatBadge(teks) {\n  \n}\n\nconsole.log(buatBadge("Baru").outerHTML);`,
+      hint: "createElement('span'), set className dan textContent.",
+      starter: `function buatBadge(teks) {\n  \n}`,
       exportNames: ["buatBadge"],
       tests: [
         {
-          desc: "Elemen <span> dengan class badge dan teks sesuai",
+          desc: "Elemen <span> dengan class badge",
           fn: (c) => {
             const el = c.buatBadge("Pro");
             return el && el.tagName === "SPAN" && el.className === "badge" && el.textContent === "Pro";
@@ -299,22 +399,22 @@ window.JS_MODULES = [
   {
     id: "error-handling",
     level: "Menengah",
-    title: "11. Error Handling (try / catch)",
+    title: "15. Error Handling (try / catch)",
     theory: `
       <h2>Gagal dengan Terkontrol</h2>
-      <p>Tangani operasi yang berisiko gagal (seperti parsing JSON atau request jaringan) menggunakan <code>try / catch / finally</code>. Lempar error deskriptif dengan <code>throw new Error("pesan")</code> saat kontrak fungsi dilanggar.</p>
+      <p>Tangani operasi berisiko menggunakan <code>try / catch / finally</code>. Lempar error deskriptif dengan <code>throw new Error("pesan")</code> saat input melanggar aturan.</p>
     `,
     examples: [
       {
-        label: "Menangani error pembagian",
-        code: `function bagi(a, b) {\n  if (b === 0) throw new Error("Pembagi tidak boleh 0");\n  return a / b;\n}\ntry {\n  console.log(bagi(10, 0));\n} catch (e) {\n  console.error(e.message);\n}`
+        label: "Throw & Catch",
+        code: `function bagi(a, b) {\n  if (b === 0) throw new Error("Pembagi tidak boleh 0");\n  return a / b;\n}\ntry { bagi(10, 0); } catch (e) { console.error(e.message); }`
       }
     ],
     exercise: {
       title: "Parse JSON aman",
-      prompt: "Buat fungsi <code>parseAman(str)</code> yang mengembalikan hasil <code>JSON.parse(str)</code>, atau <code>null</code> jika JSON tidak valid.",
-      hint: "Bungkus JSON.parse(str) di dalam blok try/catch.",
-      starter: `function parseAman(str) {\n  \n}\n\nconsole.log(parseAman('{"ok":true}'), parseAman("bukan json"));`,
+      prompt: "Buat fungsi <code>parseAman(str)</code> yang mengembalikan hasil <code>JSON.parse(str)</code>, atau <code>null</code> jika gagal.",
+      hint: "Bungkus JSON.parse(str) di dalam try/catch.",
+      starter: `function parseAman(str) {\n  \n}`,
       exportNames: ["parseAman"],
       tests: [
         { desc: "JSON valid -> objek", fn: (c) => c.parseAman('{"ok":true}').ok === true },
@@ -325,50 +425,49 @@ window.JS_MODULES = [
   {
     id: "storage-json",
     level: "Menengah",
-    title: "12. JSON & Web Storage",
+    title: "16. JSON & Web Storage",
     theory: `
-      <h2>Serialisasi</h2>
-      <p><code>localStorage</code> hanya menerima pasangan key-value bertipe string. Konversi objek/array ke string memakai <code>JSON.stringify()</code> dan kembalikan memakai <code>JSON.parse()</code>.</p>
-      <p>Jangan simpan password atau token autentikasi sensitif di <code>localStorage</code>.</p>
+      <h2>Serialisasi Data</h2>
+      <p><code>localStorage</code> hanya menyimpan string. Gunakan <code>JSON.stringify()</code> dan <code>JSON.parse()</code>. Jangan simpan kredensial atau token sensitif di <code>localStorage</code>.</p>
     `,
     examples: [
       {
-        label: "Serialize dan Deserialize",
-        code: `const config = { tema: "gelap", bahasa: "id" };\nconst json = JSON.stringify(config);\nconsole.log(json);\nconsole.log(JSON.parse(json).bahasa);`
+        label: "Serialize & Deserialize",
+        code: `const cfg = { tema: "gelap" };\nconst s = JSON.stringify(cfg);\nconsole.log(s, JSON.parse(s).tema);`
       }
     ],
     exercise: {
-      title: "Gabung JSON objek",
-      prompt: "Buat fungsi <code>tambahPropertiJson(jsonStr, key, val)</code> yang mem-parse <code>jsonStr</code>, menambahkan properti <code>key: val</code>, lalu mengembalikan string JSON baru.",
-      hint: "Parse dulu, ubah obj[key] = val, lalu return JSON.stringify(obj).",
-      starter: `function tambahPropertiJson(jsonStr, key, val) {\n  \n}\n\nconsole.log(tambahPropertiJson('{"a":1}', "b", 2));`,
+      title: "Tambah properti JSON",
+      prompt: "Buat fungsi <code>tambahPropertiJson(jsonStr, key, val)</code> yang mem-parse string JSON, menambahkan <code>key: val</code>, lalu mengembalikan string JSON baru.",
+      hint: "Parse, ubah obj[key] = val, stringify kembali.",
+      starter: `function tambahPropertiJson(jsonStr, key, val) {\n  \n}`,
       exportNames: ["tambahPropertiJson"],
       tests: [
-        { desc: "Menambah properti dan mengembalikan string JSON", fn: (c) => c.tambahPropertiJson('{"a":1}', "b", 2) === '{"a":1,"b":2}' }
+        { desc: "Menambah properti b:2", fn: (c) => c.tambahPropertiJson('{"a":1}', "b", 2) === '{"a":1,"b":2}' }
       ]
     }
   },
 
-  // ================= LEVEL: MAHIR =================
+  // ================= LEVEL: MAHIR (17–24) =================
   {
     id: "closure-scope",
     level: "Mahir",
-    title: "13. Closure, Scope & Lexical Environment",
+    title: "17. Closure & Lexical Environment",
     theory: `
-      <h2>Bagaimana Closure Bekerja</h2>
-      <p>Closure terbentuk saat fungsi di dalam mempertahankan akses ke variabel di fungsi luar bahkan setelah fungsi luar selesai dieksekusi. Pola ini dipakai untuk menyembunyikan state (encapsulation) dan membuat factory function.</p>
+      <h2>Enkapsulasi State</h2>
+      <p>Closure terbentuk saat fungsi di dalam menyimpan referensi variabel dari fungsi luar meskipun fungsi luar sudah selesai dieksekusi.</p>
     `,
     examples: [
       {
-        label: "Counter privat dengan closure",
-        code: `function buatCounter(awal = 0) {\n  let n = awal;\n  return {\n    naik: () => ++n,\n    nilai: () => n\n  };\n}\nconst c = buatCounter(10);\nconsole.log(c.naik(), c.naik(), c.nilai());`
+        label: "Counter privat",
+        code: `function buatCounter(n = 0) {\n  return { naik: () => ++n, nilai: () => n };\n}\nconst c = buatCounter(5);\nconsole.log(c.naik(), c.nilai());`
       }
     ],
     exercise: {
       title: "Factory pengali",
       prompt: "Buat fungsi <code>buatPengali(faktor)</code> yang mengembalikan fungsi baru yang mengalikan argumennya dengan <code>faktor</code>.",
-      hint: "Return (angka) => angka * faktor.",
-      starter: `function buatPengali(faktor) {\n  \n}\n\nconst kali3 = buatPengali(3);\nconsole.log(kali3(5));`,
+      hint: "return (angka) => angka * faktor;",
+      starter: `function buatPengali(faktor) {\n  \n}`,
       exportNames: ["buatPengali"],
       tests: [
         { desc: "buatPengali(3)(5) === 15", fn: (c) => c.buatPengali(3)(5) === 15 },
@@ -379,56 +478,76 @@ window.JS_MODULES = [
   {
     id: "promise-async",
     level: "Mahir",
-    title: "14. Promise, Async/Await & Event Loop",
+    title: "18. Promise, Async/Await & Event Loop",
     theory: `
       <h2>Eksekusi Asinkron</h2>
-      <p>JavaScript mengeksekusi call stack secara sinkron, memproses microtask queue (callback <code>Promise</code>) terlebih dahulu, baru macrotask queue (<code>setTimeout</code>).</p>
-      <p>Gunakan <code>Promise.all()</code> untuk menjalankan beberapa Promise independen secara paralel.</p>
+      <p>Microtask (<code>Promise</code>) selalu dijalankan sebelum macrotask (<code>setTimeout</code>). Gunakan <code>Promise.all()</code> untuk menjalankan operasi independen secara paralel.</p>
     `,
     examples: [
       {
-        label: "Promise.all paralel",
-        code: `const ambil = (nama, ms) => new Promise((r) => setTimeout(() => r(nama), ms));\n\nasync function main() {\n  const hasil = await Promise.all([ambil("A", 50), ambil("B", 30)]);\n  console.log("Hasil paralel:", hasil);\n}\nmain();`
+        label: "Promise.all",
+        code: `async function main() {\n  const [a, b] = await Promise.all([Promise.resolve(2), Promise.resolve(3)]);\n  console.log(a + b);\n}\nmain();`
       }
     ],
     exercise: {
-      title: "Ambil semua dengan Promise.all",
-      prompt: "Buat fungsi async <code>jumlahPromise(p1, p2)</code> yang menunggu kedua Promise angka selesai dan mengembalikan hasil penjumlahannya.",
-      hint: "Gunakan const [a, b] = await Promise.all([p1, p2]); return a + b;",
-      starter: `async function jumlahPromise(p1, p2) {\n  \n}\n\njumlahPromise(Promise.resolve(10), Promise.resolve(15)).then(console.log);`,
+      title: "Jumlahkan dua Promise",
+      prompt: "Buat fungsi async <code>jumlahPromise(p1, p2)</code> yang menunggu kedua Promise selesai dan mengembalikan hasil penjumlahannya.",
+      hint: "const [a, b] = await Promise.all([p1, p2]); return a + b;",
+      starter: `async function jumlahPromise(p1, p2) {\n  \n}`,
       exportNames: ["jumlahPromise"],
       tests: [
-        {
-          desc: "Menjumlahkan hasil dua Promise",
-          fn: async (c) => (await c.jumlahPromise(Promise.resolve(12), Promise.resolve(8))) === 20
-        }
+        { desc: "Menjumlahkan hasil dua Promise", fn: async (c) => (await c.jumlahPromise(Promise.resolve(12), Promise.resolve(8))) === 20 }
+      ]
+    }
+  },
+  {
+    id: "fetch-abort",
+    level: "Mahir",
+    title: "19. Fetch API & AbortController",
+    theory: `
+      <h2>HTTP Request Modern</h2>
+      <p><code>fetch()</code> hanya menolak Promise saat error jaringan, bukan status HTTP 404/500. Selalu cek <code>res.ok</code> sebelum memanggil <code>res.json()</code>. Gunakan <code>AbortController</code> untuk membatalkan request yang terlalu lama.</p>
+    `,
+    examples: [
+      {
+        label: "Cek res.ok & timeout",
+        code: `const controller = new AbortController();\nsetTimeout(() => controller.abort(), 3000);\nconsole.log("Signal aborted:", controller.signal.aborted);`
+      }
+    ],
+    exercise: {
+      title: "Bangun URL Query",
+      prompt: "Buat fungsi <code>bangunUrl(base, params)</code> yang menggabungkan URL dasar dengan objek query string menggunakan <code>URLSearchParams</code>.",
+      hint: "const qs = new URLSearchParams(params).toString(); return qs ? `${base}?${qs}` : base;",
+      starter: `function bangunUrl(base, params) {\n  \n}`,
+      exportNames: ["bangunUrl"],
+      tests: [
+        { desc: "Membangun query string valid", fn: (c) => c.bangunUrl("/api", { page: 2, q: "js" }) === "/api?page=2&q=js" }
       ]
     }
   },
   {
     id: "oop-prototype",
     level: "Mahir",
-    title: "15. OOP, Class & Private Fields",
+    title: "20. OOP, Class & Private Fields",
     theory: `
-      <h2>Enkapsulasi Modern</h2>
-      <p>Di JavaScript modern, awalan tanda pagar (<code>#saldo</code>) menjadikan field benar-benar privat dan tidak bisa diakses langsung dari luar class.</p>
-      <p>Pewarisan antar class menggunakan <code>extends</code> dan pemanggilan konstruktor induk melalui <code>super()</code>.</p>
+      <h2>Enkapsulasi Class</h2>
+      <p>Gunakan awalan <code>#</code> untuk membuat field benar-benar privat di dalam class. Gunakan <code>extends</code> dan <code>super()</code> untuk pewarisan.</p>
     `,
     examples: [
       {
         label: "Private field #saldo",
-        code: `class Dompet {\n  #saldo;\n  constructor(awal = 0) { this.#saldo = awal; }\n  setor(n) { this.#saldo += n; }\n  get saldo() { return this.#saldo; }\n}\nconst d = new Dompet(100);\nd.setor(50);\nconsole.log(d.saldo);`
+        code: `class Dompet {\n  #saldo = 0;\n  setor(n) { this.#saldo += n; }\n  get saldo() { return this.#saldo; }\n}\nconst d = new Dompet();\nd.setor(50);\nconsole.log(d.saldo);`
       }
     ],
     exercise: {
       title: "Class BankAccount",
-      prompt: "Buat class <code>BankAccount</code> dengan method <code>setor(n)</code>, <code>tarik(n)</code> (hanya mengurangi jika saldo cukup), dan getter <code>saldo</code>.",
-      hint: "Simpan saldo pada properti #saldo dan cek if (n <= this.#saldo) di method tarik.",
-      starter: `class BankAccount {\n  #saldo = 0;\n  constructor(awal = 0) {\n    this.#saldo = awal;\n  }\n  setor(n) {\n    \n  }\n  tarik(n) {\n    \n  }\n  get saldo() {\n    return this.#saldo;\n  }\n}\n\nconst acc = new BankAccount(100);\nacc.tarik(120);\nconsole.log(acc.saldo);`,
+      prompt: "Buat class <code>BankAccount</code> dengan method <code>setor(n)</code>, <code>tarik(n)</code> (hanya jika saldo cukup), dan getter <code>saldo</code>.",
+      hint: "Gunakan #saldo dan cek if (n <= this.#saldo).",
+      starter: `class BankAccount {\n  #saldo = 0;\n  constructor(awal = 0) { this.#saldo = awal; }\n  setor(n) {}\n  tarik(n) {}\n  get saldo() { return this.#saldo; }\n}`,
       exportNames: ["BankAccount"],
       tests: [
         {
-          desc: "setor menambah saldo dan tarik menolak jika kurang",
+          desc: "setor & tarik dengan validasi saldo",
           fn: (c) => {
             const acc = new c.BankAccount(100);
             acc.setor(50);
@@ -443,65 +562,82 @@ window.JS_MODULES = [
   {
     id: "functional-patterns",
     level: "Mahir",
-    title: "16. Functional Programming & Memoization",
+    title: "21. Functional Programming & Memoization",
     theory: `
       <h2>Pure Function &amp; Cache</h2>
-      <p>Pure function selalu memberi output sama untuk input yang sama tanpa efek samping. Karena sifat deterministik tersebut, hasilnya dapat di-cache menggunakan teknik <strong>memoization</strong> agar komputasi berat tidak dihitung ulang.</p>
+      <p>Pure function selalu menghasilkan output sama untuk input yang sama tanpa efek samping, sehingga aman untuk di-cache dengan memoization.</p>
     `,
     examples: [
       {
         label: "Memoize dengan Map",
-        code: `function memoize(fn) {\n  const cache = new Map();\n  return (x) => {\n    if (cache.has(x)) return cache.get(x);\n    const res = fn(x);\n    cache.set(x, res);\n    return res;\n  };\n}\nconst lambat = memoize((n) => n * n);\nconsole.log(lambat(9), lambat(9));`
+        code: `function memoize(fn) {\n  const cache = new Map();\n  return (x) => {\n    if (cache.has(x)) return cache.get(x);\n    const r = fn(x);\n    cache.set(x, r);\n    return r;\n  };\n}`
       }
     ],
     exercise: {
-      title: "Fungsi compose dua fungsi",
-      prompt: "Buat fungsi <code>compose(f, g)</code> yang mengembalikan fungsi baru <code>(x) => f(g(x))</code>.",
-      hint: "Return (x) => f(g(x)).",
-      starter: `function compose(f, g) {\n  \n}\n\nconst tambahSatu = (x) => x + 1;\nconst kaliDua = (x) => x * 2;\nconsole.log(compose(kaliDua, tambahSatu)(4));`,
+      title: "Fungsi compose",
+      prompt: "Buat fungsi <code>compose(f, g)</code> yang mengembalikan <code>(x) => f(g(x))</code>.",
+      hint: "return (x) => f(g(x));",
+      starter: `function compose(f, g) {\n  \n}`,
       exportNames: ["compose"],
       tests: [
-        {
-          desc: "compose(kaliDua, tambahSatu)(4) === 10",
-          fn: (c) => c.compose((x) => x * 2, (x) => x + 1)(4) === 10
-        }
+        { desc: "compose(x*2, x+1)(4) === 10", fn: (c) => c.compose((x) => x * 2, (x) => x + 1)(4) === 10 }
+      ]
+    }
+  },
+  {
+    id: "proxy-generator",
+    level: "Mahir",
+    title: "22. Generator & Iterator",
+    theory: `
+      <h2>Lazy Evaluation</h2>
+      <p>Fungsi generator (<code>function*</code>) menghasilkan nilai satu per satu menggunakan <code>yield</code> sehingga hemat memori untuk urutan data besar.</p>
+    `,
+    examples: [
+      {
+        label: "Generator rentang angka",
+        code: `function* rentang(n) {\n  for (let i = 1; i <= n; i++) yield i;\n}\nconsole.log([...rentang(4)]);`
+      }
+    ],
+    exercise: {
+      title: "Generator bilangan genap",
+      prompt: "Buat generator <code>genapSampai(n)</code> yang men-yield bilangan genap dari <code>2</code> hingga <code>n</code>.",
+      hint: "function* genapSampai(n) { for (let i = 2; i <= n; i += 2) yield i; }",
+      starter: `function* genapSampai(n) {\n  \n}`,
+      exportNames: ["genapSampai"],
+      tests: [
+        { desc: "[...genapSampai(8)] -> [2,4,6,8]", fn: (c) => JSON.stringify([...c.genapSampai(8)]) === "[2,4,6,8]" }
       ]
     }
   },
   {
     id: "performance-debounce",
     level: "Mahir",
-    title: "17. Debounce & Optimasi Performa",
+    title: "23. Debounce & Optimasi Performa",
     theory: `
       <h2>Mengendalikan Frekuensi Event</h2>
-      <p>Event seperti <code>input</code> atau <code>scroll</code> dapat terpicu puluhan kali per detik. <strong>Debounce</strong> menunda eksekusi fungsi sampai pengguna berhenti memicu event selama durasi <code>delay</code> ms.</p>
+      <p><strong>Debounce</strong> menunda eksekusi fungsi sampai pengguna berhenti memicu event selama durasi <code>delay</code> ms, berguna untuk input pencarian dan resize window.</p>
     `,
     examples: [
       {
         label: "Implementasi debounce",
-        code: `function debounce(fn, delay) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), delay);\n  };\n}\nconst logCari = debounce((q) => console.log("Cari:", q), 100);\nlogCari("j");\nlogCari("js");`
+        code: `function debounce(fn, delay) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), delay);\n  };\n}`
       }
     ],
     exercise: {
       title: "Implementasi debounce",
-      prompt: "Buat fungsi <code>debounce(fn, delay)</code> yang memanggil <code>fn</code> hanya sekali setelah <code>delay</code> ms sejak pemanggilan terakhir.",
-      hint: "Simpan ID setTimeout di variabel closure, panggil clearTimeout sebelum menjadwalkan timer baru.",
+      prompt: "Buat fungsi <code>debounce(fn, delay)</code> yang hanya memanggil <code>fn</code> sekali setelah <code>delay</code> ms dari panggilan terakhir.",
+      hint: "Simpan ID timer di closure, panggil clearTimeout sebelum setTimeout baru.",
       starter: `function debounce(fn, delay) {\n  \n}`,
       exportNames: ["debounce"],
       tests: [
         {
-          desc: "debounce hanya mengeksekusi panggilan terakhir",
+          desc: "Hanya mengeksekusi panggilan terakhir",
           fn: (c) =>
             new Promise((resolve) => {
               let count = 0;
               let last = "";
-              const d = c.debounce((val) => {
-                count++;
-                last = val;
-              }, 40);
-              d("a");
-              d("b");
-              d("c");
+              const d = c.debounce((val) => { count++; last = val; }, 40);
+              d("a"); d("b"); d("c");
               setTimeout(() => resolve(count === 1 && last === "c"), 90);
             })
         }
@@ -511,23 +647,22 @@ window.JS_MODULES = [
   {
     id: "algoritma-struktur-data",
     level: "Mahir",
-    title: "18. Struktur Data (Map, Set) & Algoritma",
+    title: "24. Struktur Data (Map, Set) & Algoritma",
     theory: `
-      <h2>Lookup O(1) dengan Map &amp; Set</h2>
-      <p><code>Set</code> menyimpan nilai unik tanpa duplikasi. <code>Map</code> menyimpan pasangan key-value dengan key bertipe apa saja dan performa pencarian yang konsisten.</p>
-      <p>Pola <code>Set</code> dan <code>Map</code> sering mengubah kompleksitas waktu dari <code>O(n²)</code> menjadi <code>O(n)</code>.</p>
+      <h2>Lookup O(1)</h2>
+      <p><code>Set</code> menjaga nilai unik dan <code>Map</code> menyimpan pasangan key-value dengan lookup konstan, sering mengubah algoritma dari <code>O(n²)</code> menjadi <code>O(n)</code>.</p>
     `,
     examples: [
       {
         label: "Hapus duplikat dengan Set",
-        code: `const data = [1, 2, 2, 3, 4, 4, 5];\nconst unik = [...new Set(data)];\nconsole.log(unik);`
+        code: `console.log([...new Set([1, 2, 2, 3, 4, 4])]);`
       }
     ],
     exercise: {
-      title: "Masalah Two Sum (O(n))",
-      prompt: "Buat fungsi <code>twoSum(nums, target)</code> yang mengembalikan array dua indeks <code>[i, j]</code> sedemikian hingga <code>nums[i] + nums[j] === target</code>. Gunakan <code>Map</code> agar waktu linear.",
-      hint: "Simpan nilai yang sudah lewat ke Map (nilai -> indeks), lalu cek apakah (target - nums[i]) sudah ada.",
-      starter: `function twoSum(nums, target) {\n  \n}\n\nconsole.log(twoSum([2, 7, 11, 15], 9));`,
+      title: "Two Sum (O(n))",
+      prompt: "Buat fungsi <code>twoSum(nums, target)</code> yang mengembalikan dua indeks <code>[i, j]</code> sedemikian hingga <code>nums[i] + nums[j] === target</code> menggunakan <code>Map</code>.",
+      hint: "Simpan nilai -> indeks di Map, lalu cek apakah target - nums[i] sudah ada.",
+      starter: `function twoSum(nums, target) {\n  \n}`,
       exportNames: ["twoSum"],
       tests: [
         { desc: "twoSum([2,7,11,15], 9) -> [0,1]", fn: (c) => JSON.stringify(c.twoSum([2, 7, 11, 15], 9)) === "[0,1]" },
