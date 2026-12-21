@@ -400,11 +400,28 @@ html, body {
   transform: translateY(-1px);
 }
 
-/* Materi Reading View */
-.reading-container {
-  max-width: 780px;
+/* MATERI SPLIT (Kiri Modul, Kanan Preview Read-Only) */
+.view-materi.active {
+  display: block;
+  height: calc(100dvh - 64px);
+}
+
+.materi-split {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(340px, 1.05fr) minmax(340px, 0.95fr);
+}
+
+.materi-left {
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.reading-inner {
+  max-width: 680px;
   margin: 0 auto;
-  padding: 48px 24px 80px;
+  padding: 40px 28px 64px;
 }
 
 .materi-meta {
@@ -431,14 +448,14 @@ html, body {
 }
 
 .materi-title {
-  margin: 0 0 28px;
-  font-size: clamp(26px, 4vw, 36px);
+  margin: 0 0 24px;
+  font-size: clamp(24px, 3.5vw, 32px);
   line-height: 1.2;
 }
 
 .prose h2 {
-  font-size: 21px;
-  margin: 32px 0 12px;
+  font-size: 19px;
+  margin: 28px 0 10px;
   color: var(--text);
 }
 
@@ -456,75 +473,85 @@ html, body {
   color: var(--accent);
 }
 
-.examples-section {
-  margin-top: 36px;
-}
-
-.code-card {
-  background: #080e0b;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  margin-bottom: 18px;
-}
-
-.code-card-head {
-  padding: 8px 14px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.code-card pre {
-  margin: 0;
-  padding: 16px;
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: #e4efe6;
-}
-
 .materi-cta-card {
-  margin-top: 44px;
-  padding: 26px 28px;
+  margin-top: 38px;
+  padding: 22px 24px;
   background: var(--surface);
   border: 1px solid rgba(52, 211, 153, 0.35);
   border-radius: var(--radius);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .materi-cta-card h2 {
-  margin: 0 0 6px;
-  font-size: 19px;
+  margin: 0 0 4px;
+  font-size: 18px;
 }
 
 .materi-cta-card p {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
 .materi-footer-nav {
-  margin-top: 28px;
-  padding-top: 20px;
+  margin-top: 24px;
+  padding-top: 18px;
   border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
-/* Latihan Workspace */
+.materi-right {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #080e0b;
+}
+
+.preview-toolbar {
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.preview-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview-label {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.readonly-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: var(--bg);
+}
+
+.preview-code {
+  user-select: text;
+  cursor: default;
+}
+
+/* LATIHAN WORKSPACE */
 .view-latihan.active {
   display: flex;
   flex-direction: column;
@@ -554,30 +581,15 @@ html, body {
   font-size: 14px;
 }
 
-.mode-pill {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 3px 8px;
-  border-radius: 99px;
-  background: var(--surface-elevated);
-  border: 1px solid var(--border);
-  color: var(--accent);
-}
-
-.mode-pill.sandbox {
-  color: var(--info);
-  border-color: rgba(56, 189, 248, 0.35);
-}
-
 .latihan-split {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(300px, 0.9fr) minmax(360px, 1.3fr);
+  grid-template-columns: minmax(300px, 0.85fr) minmax(360px, 1.35fr);
 }
 
 .latihan-instructions {
-  padding: 24px;
+  padding: 28px;
   overflow-y: auto;
   border-right: 1px solid var(--border);
   background: var(--bg);
@@ -593,7 +605,7 @@ html, body {
 }
 
 .hint-box {
-  margin-top: 20px;
+  margin-top: 22px;
 }
 
 .hint-text {
@@ -633,6 +645,7 @@ html, body {
   background: #080e0b;
 }
 
+/* Shared Editor & Console Styles */
 .editor-wrap {
   flex: 1.4;
   min-height: 220px;
@@ -655,7 +668,6 @@ html, body {
   overflow: hidden;
 }
 
-/* Syntax Highlighting Overlay */
 .editor-stack {
   position: relative;
   width: 100%;
@@ -679,7 +691,7 @@ html, body {
 }
 
 .editor-highlight {
-  pointer-events: none;
+  pointer-events: auto;
   background: #080e0b;
   color: var(--text);
   z-index: 1;
@@ -694,6 +706,10 @@ html, body {
   outline: none;
 }
 
+.editor-stack .code-editor::placeholder {
+  color: #54685c;
+}
+
 .editor-stack .code-editor::selection {
   background: rgba(52, 211, 153, 0.25);
 }
@@ -705,7 +721,7 @@ html, body {
 .tok-fn { color: #93c5fd; }
 
 .console-panel {
-  flex: 0.8;
+  flex: 0.85;
   min-height: 150px;
   display: flex;
   flex-direction: column;
@@ -790,26 +806,25 @@ html, body {
 .btn-xs { padding: 3px 8px; font-size: 11.5px; }
 
 /* Responsive */
-@media (max-width: 900px) {
+@media (max-width: 920px) {
   .stats-row, .roadmap-grid {
     grid-template-columns: 1fr;
   }
-  .materi-cta-card {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+  .view-materi.active,
   .view-latihan.active {
     height: auto;
   }
+  .materi-split,
   .latihan-split {
     grid-template-columns: 1fr;
   }
+  .materi-left,
   .latihan-instructions {
     border-right: none;
     border-bottom: 1px solid var(--border);
   }
   .editor-wrap {
-    height: 320px;
+    height: 300px;
   }
   .console-panel {
     height: 200px;
