@@ -1,10 +1,11 @@
 (() => {
-  const STORAGE_DONE = "js_interaktif_v4_done";
-  const STORAGE_EXERCISE_CODE = "js_interaktif_v4_exercise";
+  const STORAGE_DONE = "js_interaktif_v5_done";
+  const STORAGE_EXERCISE_CODE = "js_interaktif_v5_exercise";
   const LEVELS = ["Dasar", "Menengah", "Mahir"];
 
   const modules = window.JS_MODULES || [];
   let activeIndex = 0;
+  let activeExampleIndex = 0;
   let doneSet = readJson(STORAGE_DONE, []);
   doneSet = new Set(Array.isArray(doneSet) ? doneSet : []);
   let exerciseCodes = readJson(STORAGE_EXERCISE_CODE, {});
@@ -41,6 +42,7 @@
     nextMateriBtn: document.getElementById("nextMateriBtn"),
     markDoneMateriBtn: document.getElementById("markDoneMateriBtn"),
 
+    exampleTabs: document.getElementById("exampleTabs"),
     previewLabel: document.getElementById("previewLabel"),
     runPreviewBtn: document.getElementById("runPreviewBtn"),
     previewLineNumbers: document.getElementById("previewLineNumbers"),
@@ -269,9 +271,42 @@
     target.scrollTop = target.scrollHeight;
   }
 
+  function selectExample(exIdx) {
+    const mod = modules[activeIndex];
+    const examples = mod.examples || [];
+    activeExampleIndex = Math.max(0, Math.min(examples.length - 1, exIdx));
+    const ex = examples[activeExampleIndex];
+
+    els.exampleTabs.innerHTML = "";
+    examples.forEach((_, i) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.role = "tab";
+      tab.className = "example-tab" + (i === activeExampleIndex ? " active" : "");
+      tab.textContent = `Contoh ${i + 1}`;
+      tab.setAttribute("aria-selected", String(i === activeExampleIndex));
+      tab.addEventListener("click", () => selectExample(i));
+      els.exampleTabs.appendChild(tab);
+    });
+
+    const code = ex ? ex.code : "// Belum ada contoh kode.";
+    els.previewLabel.textContent = ex ? `Contoh ${activeExampleIndex + 1}: ${ex.label}` : "Contoh Kode";
+    els.previewHighlight.innerHTML = highlightJS(code);
+    els.previewHighlight.scrollTop = 0;
+    els.previewLineNumbers.textContent = buildLineNumbers(code);
+    els.previewLineNumbers.scrollTop = 0;
+
+    els.previewConsoleOutput.innerHTML = "";
+    appendLogTo(
+      els.previewConsoleOutput,
+      "system",
+      `Contoh ${activeExampleIndex + 1} siap. Klik 'Jalankan Contoh' untuk melihat output.`
+    );
+  }
+
   function runPreviewCode() {
     const mod = modules[activeIndex];
-    const ex = mod.examples && mod.examples[0];
+    const ex = (mod.examples || [])[activeExampleIndex];
     els.previewConsoleOutput.innerHTML = "";
     if (!ex) {
       appendLogTo(els.previewConsoleOutput, "system", "Tidak ada contoh kode pada modul ini.");
@@ -309,13 +344,7 @@
     els.materiTitle.textContent = mod.title;
     els.materiBody.innerHTML = mod.theory;
 
-    const ex = mod.examples && mod.examples[0];
-    const code = ex ? ex.code : "// Belum ada contoh kode.";
-    els.previewLabel.textContent = ex ? ex.label : "Contoh Kode";
-    els.previewHighlight.innerHTML = highlightJS(code);
-    els.previewLineNumbers.textContent = buildLineNumbers(code);
-    els.previewConsoleOutput.innerHTML = "";
-    appendLogTo(els.previewConsoleOutput, "system", "Klik 'Jalankan Contoh' untuk melihat output kode di atas.");
+    selectExample(0);
 
     els.prevMateriBtn.disabled = activeIndex === 0;
     els.nextMateriBtn.disabled = activeIndex === modules.length - 1;
@@ -343,7 +372,6 @@
     els.testResults.innerHTML = "";
     els.latihanNextModuleBtn.hidden = !doneSet.has(mod.id) || activeIndex === modules.length - 1;
 
-    // Editor latihan benar-benar kosong kecuali user sudah pernah menulis jawaban sendiri
     els.codeEditor.value = exerciseCodes[mod.id] ?? "";
     syncEditorVisuals();
 
