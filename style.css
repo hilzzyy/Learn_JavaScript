@@ -143,7 +143,7 @@ html, body {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  width: 320px;
+  width: 330px;
   max-height: 70vh;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -546,11 +546,27 @@ html, body {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .latihan-title {
   font-weight: 600;
   font-size: 14px;
+}
+
+.mode-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+
+.mode-pill.sandbox {
+  color: var(--info);
+  border-color: rgba(56, 189, 248, 0.35);
 }
 
 .latihan-split {
@@ -639,21 +655,54 @@ html, body {
   overflow: hidden;
 }
 
-.code-editor {
+/* Syntax Highlighting Overlay */
+.editor-stack {
+  position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
+}
+
+.editor-highlight,
+.editor-stack .code-editor {
+  position: absolute;
+  inset: 0;
+  margin: 0;
   padding: 14px;
-  border: none;
-  resize: none;
-  background: #080e0b;
-  color: var(--text);
   font-family: var(--font-mono);
   font-size: 13.5px;
   line-height: 1.55;
   tab-size: 2;
-  outline: none;
+  white-space: pre;
   overflow: auto;
+  border: none;
 }
+
+.editor-highlight {
+  pointer-events: none;
+  background: #080e0b;
+  color: var(--text);
+  z-index: 1;
+}
+
+.editor-stack .code-editor {
+  background: transparent;
+  color: transparent;
+  caret-color: var(--accent);
+  z-index: 2;
+  resize: none;
+  outline: none;
+}
+
+.editor-stack .code-editor::selection {
+  background: rgba(52, 211, 153, 0.25);
+}
+
+.tok-kw { color: #34d399; font-weight: 600; }
+.tok-str { color: #fbbf24; }
+.tok-num { color: #38bdf8; }
+.tok-cmt { color: #5f7a68; font-style: italic; }
+.tok-fn { color: #93c5fd; }
 
 .console-panel {
   flex: 0.8;
