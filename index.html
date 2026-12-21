@@ -3,86 +3,163 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Platform interaktif belajar JavaScript lengkap dengan modul, latihan otomatis, code editor, dan console." />
-  <title>JS Interaktif — Belajar JavaScript</title>
+  <meta name="description" content="Platform interaktif belajar JavaScript dari dasar hingga mahir dengan 18 modul, latihan otomatis, editor kode, dan console." />
+  <title>JS Interaktif — Dasar sampai Mahir</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app">
     <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark">JS</span>
-        <span class="brand-title">JS Interaktif</span>
+      <div class="topbar-left">
+        <button id="brandBtn" class="brand" type="button" aria-label="Kembali ke Beranda">
+          <span class="brand-mark">JS</span>
+          <span class="brand-name">JS Interaktif</span>
+        </button>
+
+        <nav class="top-nav" aria-label="Navigasi utama">
+          <button id="navHomeBtn" class="nav-link active" type="button">Beranda</button>
+
+          <div class="dropdown">
+            <button id="moduleDropdownBtn" class="dropdown-trigger" type="button" aria-expanded="false" aria-controls="moduleDropdownMenu">
+              <span id="dropdownLabel">Pilih Modul</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+            <div id="moduleDropdownMenu" class="dropdown-menu" hidden>
+              <div class="dropdown-search-wrap">
+                <input id="dropdownSearch" class="dropdown-search" type="search" placeholder="Cari modul..." autocomplete="off" />
+              </div>
+              <div id="dropdownList" class="dropdown-list"></div>
+            </div>
+          </div>
+        </nav>
       </div>
-      <div class="topbar-actions">
+
+      <div class="topbar-right">
         <div class="progress-wrap" aria-label="Progres belajar">
-          <div class="progress-bar">
+          <div class="progress-track">
             <div id="progressFill" class="progress-fill"></div>
           </div>
-          <span id="progressText" class="progress-text">0/12</span>
+          <span id="progressText" class="progress-text">0/18</span>
         </div>
-        <button id="toggleSidebar" class="btn btn-ghost mobile-only" type="button" aria-label="Buka daftar modul">
-          Modul
-        </button>
       </div>
     </header>
 
-    <div class="workspace">
-      <aside id="sidebar" class="sidebar" aria-label="Daftar modul">
-        <div class="sidebar-head">
-          <input id="searchInput" class="search-input" type="search" placeholder="Cari modul..." autocomplete="off" />
-        </div>
-        <nav id="moduleList" class="module-list"></nav>
-        <div class="sidebar-foot">
-          <button id="resetProgressBtn" class="btn btn-ghost btn-sm" type="button">Reset Progres</button>
-        </div>
-      </aside>
-
-      <main class="main-content">
-        <section class="lesson-pane" aria-label="Materi pembelajaran">
-          <div class="lesson-header">
-            <span id="lessonBadge" class="badge">Modul 1</span>
-            <h1 id="lessonTitle">Memuat...</h1>
-          </div>
-
-          <div class="tabs" role="tablist">
-            <button class="tab active" data-tab="materi" role="tab" aria-selected="true" type="button">Materi</button>
-            <button class="tab" data-tab="latihan" role="tab" aria-selected="false" type="button">Latihan</button>
-          </div>
-
-          <div id="tabMateri" class="tab-panel active" role="tabpanel"></div>
-          <div id="tabLatihan" class="tab-panel" role="tabpanel"></div>
-
-          <div class="lesson-nav">
-            <button id="prevBtn" class="btn btn-ghost" type="button">← Sebelumnya</button>
-            <button id="markDoneBtn" class="btn btn-secondary" type="button">Tandai Selesai</button>
-            <button id="nextBtn" class="btn btn-primary" type="button">Berikutnya →</button>
-          </div>
-        </section>
-
-        <section class="editor-pane" aria-label="Editor kode dan console">
-          <div class="editor-toolbar">
-            <span class="toolbar-title">Editor Kode</span>
-            <div class="toolbar-actions">
-              <button id="resetCodeBtn" class="btn btn-ghost btn-sm" type="button">Reset</button>
-              <button id="runTestsBtn" class="btn btn-secondary btn-sm" type="button">Cek Latihan</button>
-              <button id="runCodeBtn" class="btn btn-primary btn-sm" type="button" title="Ctrl+Enter">Jalankan</button>
+    <main class="main">
+      <!-- VIEW: BERANDA -->
+      <section id="viewHome" class="view view-home active">
+        <div class="container">
+          <div class="hero">
+            <span class="pill">18 Modul • Dasar sampai Mahir</span>
+            <h1>Belajar JavaScript secara terstruktur dan langsung praktik.</h1>
+            <p class="hero-sub">
+              Baca materi tanpa gangguan visual, coba contoh kode, lalu tekan tombol latihan di bawah setiap modul untuk menguji pemahaman langsung di editor dan console.
+            </p>
+            <div class="hero-actions">
+              <button id="startBtn" class="btn btn-primary btn-lg" type="button">Mulai Belajar</button>
+              <button id="resetAllBtn" class="btn btn-ghost btn-lg" type="button">Reset Progres</button>
             </div>
           </div>
 
-          <div class="editor-wrap">
-            <div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div>
-            <textarea id="codeEditor" class="code-editor" spellcheck="false" aria-label="Area penulisan kode JavaScript"></textarea>
+          <div class="stats-row">
+            <div class="stat-card">
+              <span class="stat-label">Modul Selesai</span>
+              <strong id="statDone" class="stat-value">0 / 18</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Persentase</span>
+              <strong id="statPercent" class="stat-value">0%</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Level Aktif</span>
+              <strong id="statLevel" class="stat-value">Dasar</strong>
+            </div>
           </div>
 
-          <div class="console-header">
-            <span>Console</span>
-            <button id="clearConsoleBtn" class="btn btn-ghost btn-xs" type="button">Bersihkan</button>
+          <div id="roadmapGrid" class="roadmap-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: MATERI -->
+      <section id="viewMateri" class="view view-materi">
+        <div class="reading-container">
+          <div class="materi-meta">
+            <span id="materiLevelBadge" class="pill">Dasar</span>
+            <span id="materiNumber" class="meta-text">Modul 1 dari 18</span>
+            <span id="materiDoneTag" class="done-tag" hidden>Selesai ✓</span>
           </div>
-          <div id="consoleOutput" class="console-output" role="log" aria-live="polite"></div>
-        </section>
-      </main>
-    </div>
+
+          <h1 id="materiTitle" class="materi-title">Judul Modul</h1>
+          <article id="materiBody" class="prose"></article>
+
+          <div id="materiExamples" class="examples-section"></div>
+
+          <div class="materi-cta-card">
+            <div>
+              <h2>Siap menguji pemahamanmu?</h2>
+              <p>Buka ruang latihan untuk mengerjakan soal modul ini langsung di code editor dengan pengecekan otomatis.</p>
+            </div>
+            <button id="goToLatihanBtn" class="btn btn-primary btn-lg" type="button">Mulai Latihan →</button>
+          </div>
+
+          <div class="materi-footer-nav">
+            <button id="prevMateriBtn" class="btn btn-ghost" type="button">← Modul Sebelumnya</button>
+            <button id="markDoneMateriBtn" class="btn btn-secondary" type="button">Tandai Selesai</button>
+            <button id="nextMateriBtn" class="btn btn-ghost" type="button">Modul Berikutnya →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: LATIHAN -->
+      <section id="viewLatihan" class="view view-latihan">
+        <div class="latihan-topbar">
+          <div class="latihan-topbar-left">
+            <button id="backToMateriBtn" class="btn btn-ghost btn-sm" type="button">← Kembali ke Materi</button>
+            <span id="latihanTitleBadge" class="latihan-title">Latihan Modul</span>
+          </div>
+          <div class="latihan-topbar-right">
+            <button id="resetCodeBtn" class="btn btn-ghost btn-sm" type="button">Reset Kode</button>
+            <button id="runCodeBtn" class="btn btn-secondary btn-sm" type="button" title="Ctrl+Enter">Jalankan</button>
+            <button id="checkTestsBtn" class="btn btn-primary btn-sm" type="button">Cek Jawaban</button>
+          </div>
+        </div>
+
+        <div class="latihan-split">
+          <aside class="latihan-instructions">
+            <span id="latihanLevel" class="pill">Dasar</span>
+            <h2 id="latihanPromptTitle">Instruksi Latihan</h2>
+            <div id="latihanPromptBody" class="prose prose-sm"></div>
+
+            <div class="hint-box">
+              <button id="toggleHintBtn" class="btn btn-ghost btn-xs" type="button">Tampilkan Petunjuk</button>
+              <p id="hintText" class="hint-text" hidden></p>
+            </div>
+
+            <div id="testResults" class="test-results" hidden></div>
+
+            <div class="latihan-next-wrap">
+              <button id="latihanNextModuleBtn" class="btn btn-primary" type="button" hidden>Lanjut Modul Berikutnya →</button>
+            </div>
+          </aside>
+
+          <div class="latihan-editor-area">
+            <div class="editor-wrap">
+              <div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div>
+              <textarea id="codeEditor" class="code-editor" spellcheck="false" aria-label="Editor kode JavaScript"></textarea>
+            </div>
+
+            <div class="console-panel">
+              <div class="console-head">
+                <span>Console</span>
+                <button id="clearConsoleBtn" class="btn btn-ghost btn-xs" type="button">Bersihkan</button>
+              </div>
+              <div id="consoleOutput" class="console-output" role="log" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <script src="modules.js"></script>
