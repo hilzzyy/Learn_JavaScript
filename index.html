@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Platform interaktif belajar JavaScript dari dasar hingga mahir dengan 24 modul, latihan otomatis, sandbox editor, syntax highlighting, dan console." />
+  <meta name="description" content="Platform interaktif belajar JavaScript dari dasar hingga mahir dengan 24 modul, preview kode read-only, latihan otomatis, dan console." />
   <title>JS Interaktif — 24 Modul Dasar sampai Mahir</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -54,7 +54,7 @@
             <span class="pill">24 Modul • Dasar sampai Mahir</span>
             <h1>Belajar JavaScript secara terstruktur dan langsung praktik.</h1>
             <p class="hero-sub">
-              Baca materi satu kolom tanpa gangguan visual, coba contoh kode di mode Sandbox terpisah, lalu tekan tombol latihan di bawah setiap modul untuk diuji otomatis.
+              Baca materi di sisi kiri sambil melihat preview contoh kode dan output console di sisi kanan. Setelah paham, tekan tombol latihan di bawah modul untuk menulis jawaban dari nol.
             </p>
             <div class="hero-actions">
               <button id="startBtn" class="btn btn-primary btn-lg" type="button">Mulai Belajar</button>
@@ -81,47 +81,72 @@
         </div>
       </section>
 
-      <!-- VIEW: MATERI -->
+      <!-- VIEW: MATERI (Kiri Modul, Kanan Preview Read-Only Editor + Console) -->
       <section id="viewMateri" class="view view-materi">
-        <div class="reading-container">
-          <div class="materi-meta">
-            <span id="materiLevelBadge" class="pill">Dasar</span>
-            <span id="materiNumber" class="meta-text">Modul 1 dari 24</span>
-            <span id="materiDoneTag" class="done-tag" hidden>Selesai ✓</span>
-          </div>
+        <div class="materi-split">
+          <div class="materi-left">
+            <div class="reading-inner">
+              <div class="materi-meta">
+                <span id="materiLevelBadge" class="pill">Dasar</span>
+                <span id="materiNumber" class="meta-text">Modul 1 dari 24</span>
+                <span id="materiDoneTag" class="done-tag" hidden>Selesai ✓</span>
+              </div>
 
-          <h1 id="materiTitle" class="materi-title">Judul Modul</h1>
-          <article id="materiBody" class="prose"></article>
+              <h1 id="materiTitle" class="materi-title">Judul Modul</h1>
+              <article id="materiBody" class="prose"></article>
 
-          <div id="materiExamples" class="examples-section"></div>
+              <div class="materi-cta-card">
+                <div>
+                  <h2>Siap mengerjakan latihan?</h2>
+                  <p>Editor latihan dibuka bersih dari nol agar kamu bisa menguji pemahaman sendiri.</p>
+                </div>
+                <button id="goToLatihanBtn" class="btn btn-primary btn-lg" type="button">Mulai Latihan →</button>
+              </div>
 
-          <div class="materi-cta-card">
-            <div>
-              <h2>Siap menguji pemahamanmu?</h2>
-              <p>Buka ruang latihan untuk mengerjakan soal modul ini langsung di code editor dengan pengecekan otomatis.</p>
+              <div class="materi-footer-nav">
+                <button id="prevMateriBtn" class="btn btn-ghost" type="button">← Sebelumnya</button>
+                <button id="markDoneMateriBtn" class="btn btn-secondary" type="button">Tandai Selesai</button>
+                <button id="nextMateriBtn" class="btn btn-ghost" type="button">Berikutnya →</button>
+              </div>
             </div>
-            <button id="goToLatihanBtn" class="btn btn-primary btn-lg" type="button">Mulai Latihan →</button>
           </div>
 
-          <div class="materi-footer-nav">
-            <button id="prevMateriBtn" class="btn btn-ghost" type="button">← Modul Sebelumnya</button>
-            <button id="markDoneMateriBtn" class="btn btn-secondary" type="button">Tandai Selesai</button>
-            <button id="nextMateriBtn" class="btn btn-ghost" type="button">Modul Berikutnya →</button>
-          </div>
+          <aside class="materi-right" aria-label="Preview contoh kode dan console">
+            <div class="preview-toolbar">
+              <div class="preview-toolbar-left">
+                <span class="preview-label" id="previewLabel">Contoh Kode</span>
+                <span class="readonly-badge">Read-only</span>
+              </div>
+              <button id="runPreviewBtn" class="btn btn-primary btn-sm" type="button">Jalankan Contoh</button>
+            </div>
+
+            <div class="editor-wrap">
+              <div id="previewLineNumbers" class="line-numbers" aria-hidden="true">1</div>
+              <div class="editor-stack">
+                <pre id="previewHighlight" class="editor-highlight preview-code"></pre>
+              </div>
+            </div>
+
+            <div class="console-panel">
+              <div class="console-head">
+                <span>Console Preview</span>
+                <button id="clearPreviewConsoleBtn" class="btn btn-ghost btn-xs" type="button">Bersihkan</button>
+              </div>
+              <div id="previewConsoleOutput" class="console-output" role="log" aria-live="polite"></div>
+            </div>
+          </aside>
         </div>
       </section>
 
-      <!-- VIEW: LATIHAN / SANDBOX -->
+      <!-- VIEW: LATIHAN (Kiri Soal + Petunjuk, Kanan Editor Bersih + Console) -->
       <section id="viewLatihan" class="view view-latihan">
         <div class="latihan-topbar">
           <div class="latihan-topbar-left">
             <button id="backToMateriBtn" class="btn btn-ghost btn-sm" type="button">← Kembali ke Materi</button>
             <span id="latihanTitleBadge" class="latihan-title">Latihan Modul</span>
-            <span id="modePill" class="mode-pill">Mode Latihan</span>
           </div>
           <div class="latihan-topbar-right">
-            <button id="switchModeBtn" class="btn btn-ghost btn-sm" type="button">Pindah ke Sandbox</button>
-            <button id="resetCodeBtn" class="btn btn-ghost btn-sm" type="button">Reset Kode</button>
+            <button id="clearEditorBtn" class="btn btn-ghost btn-sm" type="button">Kosongkan</button>
             <button id="runCodeBtn" class="btn btn-secondary btn-sm" type="button" title="Ctrl+Enter">Jalankan</button>
             <button id="checkTestsBtn" class="btn btn-primary btn-sm" type="button">Cek Jawaban</button>
           </div>
@@ -130,7 +155,7 @@
         <div class="latihan-split">
           <aside class="latihan-instructions">
             <span id="latihanLevel" class="pill">Dasar</span>
-            <h2 id="latihanPromptTitle">Instruksi Latihan</h2>
+            <h2 id="latihanPromptTitle">Soal Latihan</h2>
             <div id="latihanPromptBody" class="prose prose-sm"></div>
 
             <div class="hint-box">
@@ -150,7 +175,7 @@
               <div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div>
               <div class="editor-stack">
                 <pre id="highlightPre" class="editor-highlight" aria-hidden="true"></pre>
-                <textarea id="codeEditor" class="code-editor" spellcheck="false" aria-label="Editor kode JavaScript"></textarea>
+                <textarea id="codeEditor" class="code-editor" spellcheck="false" placeholder="// Tulis kode JavaScript kamu di sini..." aria-label="Editor kode latihan JavaScript"></textarea>
               </div>
             </div>
 
