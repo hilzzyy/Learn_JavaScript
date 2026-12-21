@@ -1,4 +1,5 @@
 window.JS_MODULES = [
+  // ================= LEVEL: DASAR =================
   {
     id: "pengenalan-js",
     level: "Dasar",
@@ -173,6 +174,7 @@ window.JS_MODULES = [
     }
   },
 
+  // ================= LEVEL: MENENGAH =================
   {
     id: "array-methods",
     level: "Menengah",
@@ -347,6 +349,7 @@ window.JS_MODULES = [
     }
   },
 
+  // ================= LEVEL: MAHIR =================
   {
     id: "closure-scope",
     level: "Mahir",
