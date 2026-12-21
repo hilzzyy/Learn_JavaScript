@@ -1,13 +1,16 @@
 (() => {
-  const STORAGE_DONE = "js_interaktif_v2_done";
-  const STORAGE_CODE = "js_interaktif_v2_code";
+  const STORAGE_DONE = "js_interaktif_v3_done";
+  const STORAGE_EXERCISE_CODE = "js_interaktif_v3_exercise";
+  const STORAGE_SANDBOX_CODE = "js_interaktif_v3_sandbox";
   const LEVELS = ["Dasar", "Menengah", "Mahir"];
 
   const modules = window.JS_MODULES || [];
   let activeIndex = 0;
+  let editorMode = "exercise"; // "exercise" | "sandbox"
   let doneSet = readJson(STORAGE_DONE, []);
   doneSet = new Set(Array.isArray(doneSet) ? doneSet : []);
-  let savedCodes = readJson(STORAGE_CODE, {});
+  let exerciseCodes = readJson(STORAGE_EXERCISE_CODE, {});
+  let sandboxCodes = readJson(STORAGE_SANDBOX_CODE, {});
 
   const els = {
     brandBtn: document.getElementById("brandBtn"),
@@ -44,6 +47,8 @@
 
     backToMateriBtn: document.getElementById("backToMateriBtn"),
     latihanTitleBadge: document.getElementById("latihanTitleBadge"),
+    modePill: document.getElementById("modePill"),
+    switchModeBtn: document.getElementById("switchModeBtn"),
     latihanLevel: document.getElementById("latihanLevel"),
     latihanPromptTitle: document.getElementById("latihanPromptTitle"),
     latihanPromptBody: document.getElementById("latihanPromptBody"),
@@ -52,6 +57,7 @@
     testResults: document.getElementById("testResults"),
     latihanNextModuleBtn: document.getElementById("latihanNextModuleBtn"),
 
+    highlightPre: document.getElementById("highlightPre"),
     codeEditor: document.getElementById("codeEditor"),
     lineNumbers: document.getElementById("lineNumbers"),
     resetCodeBtn: document.getElementById("resetCodeBtn"),
@@ -74,6 +80,7 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
+      // Abaikan jika storage diblokir
     }
   }
 
@@ -82,6 +89,48 @@
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;");
+  }
+
+  function highlightJS(code) {
+    const escaped = escapeHtml(code);
+    const pattern =
+      /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(const|let|var|function|return|if|else|switch|case|break|default|for|of|in|while|do|try|catch|finally|throw|new|class|extends|super|get|set|async|await|yield|true|false|null|undefined|typeof|instanceof)\b|\b(\d+(?:\.\d+)?)\b|\b([a-zA-Z_$][\w$]*)(?=\s*\()/g;
+
+    return (
+      escaped.replace(pattern, (m, cmt, str, kw, num, fn) => {
+        if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+        if (str) return `<span class="tok-str">${str}</span>`;
+        if (kw) return `<span class="tok-kw">${kw}</span>`;
+        if (num) return `<span class="tok-num">${num}</span>`;
+        if (fn) return `<span class="tok-fn">${fn}</span>`;
+        return m;
+      }) + "\n"
+    );
+  }
+
+  function syncEditorVisuals() {
+    const code = els.codeEditor.value;
+    els.highlightPre.innerHTML = highlightJS(code);
+    els.highlightPre.scrollTop = els.codeEditor.scrollTop;
+    els.highlightPre.scrollLeft = els.codeEditor.scrollLeft;
+
+    const count = code.split("\n").length;
+    let out = "";
+    for (let i = 1; i <= count; i++) out += i + "\n";
+    els.lineNumbers.textContent = out.trimEnd();
+    els.lineNumbers.scrollTop = els.codeEditor.scrollTop;
+  }
+
+  function saveCurrentCode() {
+    const id = modules[activeIndex].id;
+    const code = els.codeEditor.value;
+    if (editorMode === "sandbox") {
+      sandboxCodes[id] = code;
+      writeJson(STORAGE_SANDBOX_CODE, sandboxCodes);
+    } else {
+      exerciseCodes[id] = code;
+      writeJson(STORAGE_EXERCISE_CODE, exerciseCodes);
+    }
   }
 
   function setView(name) {
@@ -153,20 +202,21 @@
     els.statPercent.textContent = `${pct}%`;
 
     let levelAktif = "Dasar";
-    if (done >= 12) levelAktif = "Mahir";
-    else if (done >= 6) levelAktif = "Menengah";
+    if (done >= 16) levelAktif = "Mahir";
+    else if (done >= 8) levelAktif = "Menengah";
     els.statLevel.textContent = levelAktif;
 
     const firstUndone = modules.findIndex((m) => !doneSet.has(m.id));
-    els.startBtn.textContent = done === 0 ? "Mulai Belajar" : firstUndone === -1 ? "Ulangi dari Awal" : "Lanjutkan Belajar";
+    els.startBtn.textContent =
+      done === 0 ? "Mulai Belajar" : firstUndone === -1 ? "Ulangi dari Awal" : "Lanjutkan Belajar";
   }
 
   function renderHome() {
     els.roadmapGrid.innerHTML = "";
     const descs = {
-      Dasar: "Sintaks inti, variabel, logika, percabangan, loop, dan fungsi.",
-      Menengah: "Array modern, objek, DOM, error handling, JSON, dan storage.",
-      Mahir: "Closure, async/await, OOP privat, functional, debounce, dan algoritma."
+      Dasar: "Sintaks inti, variabel, konversi tipe, logika, percabangan, loop, fungsi, array dasar.",
+      Menengah: "Array modern, objek, optional chaining, regex, DOM, error handling, JSON.",
+      Mahir: "Closure, async/await, fetch/abort, OOP privat, memoization, generator, debounce, algoritma."
     };
 
     LEVELS.forEach((level) => {
@@ -229,12 +279,12 @@
         card.innerHTML = `
           <div class="code-card-head">
             <span>${escapeHtml(ex.label)}</span>
-            <button class="btn btn-ghost btn-xs try-example-btn" type="button">Coba di Editor</button>
+            <button class="btn btn-ghost btn-xs try-example-btn" type="button">Coba di Sandbox</button>
           </div>
-          <pre><code>${escapeHtml(ex.code)}</code></pre>
+          <pre><code>${highlightJS(ex.code)}</code></pre>
         `;
         card.querySelector(".try-example-btn").addEventListener("click", () => {
-          openLatihan(activeIndex, ex.code);
+          openWorkspace(activeIndex, "sandbox", ex.code);
         });
         els.materiExamples.appendChild(card);
       });
@@ -248,37 +298,59 @@
     updateProgress();
   }
 
-  function openLatihan(index, overrideCode = null) {
+  function openWorkspace(index, mode = "exercise", sandboxSeed = null) {
     activeIndex = Math.max(0, Math.min(modules.length - 1, index));
+    editorMode = mode;
     const mod = modules[activeIndex];
     const ex = mod.exercise;
 
     els.latihanTitleBadge.textContent = mod.title;
     els.latihanLevel.textContent = mod.level;
-    els.latihanPromptTitle.textContent = ex.title;
-    els.latihanPromptBody.innerHTML = `<p>${ex.prompt}</p>`;
 
-    els.hintText.hidden = true;
-    els.hintText.textContent = ex.hint || "Baca kembali contoh kode pada materi.";
-    els.toggleHintBtn.textContent = "Tampilkan Petunjuk";
+    if (mode === "sandbox") {
+      els.modePill.textContent = "Mode Sandbox";
+      els.modePill.className = "mode-pill sandbox";
+      els.switchModeBtn.textContent = "Pindah ke Latihan";
+      els.latihanPromptTitle.textContent = "Ruang Eksperimen Bebas";
+      els.latihanPromptBody.innerHTML =
+        `<p>Kode di sini tersimpan terpisah dari jawaban latihanmu. Silakan ubah dan tekan <strong>Jalankan</strong> (Ctrl+Enter).</p>`;
+      els.toggleHintBtn.hidden = true;
+      els.hintText.hidden = true;
+      els.checkTestsBtn.hidden = true;
+      els.testResults.hidden = true;
+      els.latihanNextModuleBtn.hidden = true;
 
-    els.testResults.hidden = true;
-    els.testResults.innerHTML = "";
-    els.latihanNextModuleBtn.hidden = !doneSet.has(mod.id) || activeIndex === modules.length - 1;
+      els.codeEditor.value =
+        sandboxSeed !== null ? sandboxSeed : (sandboxCodes[mod.id] ?? mod.examples?.[0]?.code ?? "");
+      saveCurrentCode();
+    } else {
+      els.modePill.textContent = "Mode Latihan";
+      els.modePill.className = "mode-pill";
+      els.switchModeBtn.textContent = "Pindah ke Sandbox";
+      els.latihanPromptTitle.textContent = ex.title;
+      els.latihanPromptBody.innerHTML = `<p>${ex.prompt}</p>`;
+      els.toggleHintBtn.hidden = false;
+      els.hintText.hidden = true;
+      els.hintText.textContent = ex.hint || "Baca kembali contoh kode pada materi.";
+      els.toggleHintBtn.textContent = "Tampilkan Petunjuk";
+      els.checkTestsBtn.hidden = false;
+      els.testResults.hidden = true;
+      els.testResults.innerHTML = "";
+      els.latihanNextModuleBtn.hidden = !doneSet.has(mod.id) || activeIndex === modules.length - 1;
 
-    els.codeEditor.value = overrideCode !== null ? overrideCode : (savedCodes[mod.id] ?? ex.starter);
-    updateLineNumbers();
+      els.codeEditor.value = exerciseCodes[mod.id] ?? ex.starter;
+    }
+
+    syncEditorVisuals();
     clearConsole();
-    appendLog("system", "Tekan Jalankan (Ctrl+Enter) untuk melihat output, atau Cek Jawaban untuk menguji latihan.");
+    appendLog(
+      "system",
+      mode === "sandbox"
+        ? "Mode Sandbox aktif: eksperimen di sini tidak menimpa kode latihan."
+        : "Tekan Jalankan (Ctrl+Enter) untuk melihat output, atau Cek Jawaban untuk menguji latihan."
+    );
 
     setView("latihan");
-  }
-
-  function updateLineNumbers() {
-    const count = els.codeEditor.value.split("\n").length;
-    let out = "";
-    for (let i = 1; i <= count; i++) out += i + "\n";
-    els.lineNumbers.textContent = out.trimEnd();
   }
 
   function formatVal(val) {
@@ -304,10 +376,8 @@
 
   function runCode() {
     clearConsole();
-    const mod = modules[activeIndex];
+    saveCurrentCode();
     const code = els.codeEditor.value;
-    savedCodes[mod.id] = code;
-    writeJson(STORAGE_CODE, savedCodes);
 
     const sandboxConsole = {
       log: (...a) => appendLog("info", a),
@@ -332,9 +402,8 @@
   async function checkTests() {
     const mod = modules[activeIndex];
     const ex = mod.exercise;
+    saveCurrentCode();
     const code = els.codeEditor.value;
-    savedCodes[mod.id] = code;
-    writeJson(STORAGE_CODE, savedCodes);
 
     els.testResults.hidden = false;
     els.testResults.innerHTML = "";
@@ -415,13 +484,19 @@
 
   els.resetAllBtn.addEventListener("click", () => {
     doneSet.clear();
-    savedCodes = {};
+    exerciseCodes = {};
+    sandboxCodes = {};
     writeJson(STORAGE_DONE, []);
-    writeJson(STORAGE_CODE, {});
+    writeJson(STORAGE_EXERCISE_CODE, {});
+    writeJson(STORAGE_SANDBOX_CODE, {});
     renderHome();
   });
 
-  els.goToLatihanBtn.addEventListener("click", () => openLatihan(activeIndex));
+  els.goToLatihanBtn.addEventListener("click", () => openWorkspace(activeIndex, "exercise"));
+  els.switchModeBtn.addEventListener("click", () => {
+    const nextMode = editorMode === "exercise" ? "sandbox" : "exercise";
+    openWorkspace(activeIndex, nextMode);
+  });
   els.prevMateriBtn.addEventListener("click", () => openMateri(activeIndex - 1));
   els.nextMateriBtn.addEventListener("click", () => openMateri(activeIndex + 1));
   els.markDoneMateriBtn.addEventListener("click", () => {
@@ -441,11 +516,12 @@
   });
 
   els.codeEditor.addEventListener("input", () => {
-    updateLineNumbers();
-    savedCodes[modules[activeIndex].id] = els.codeEditor.value;
-    writeJson(STORAGE_CODE, savedCodes);
+    syncEditorVisuals();
+    saveCurrentCode();
   });
   els.codeEditor.addEventListener("scroll", () => {
+    els.highlightPre.scrollTop = els.codeEditor.scrollTop;
+    els.highlightPre.scrollLeft = els.codeEditor.scrollLeft;
     els.lineNumbers.scrollTop = els.codeEditor.scrollTop;
   });
   els.codeEditor.addEventListener("keydown", (e) => {
@@ -455,7 +531,8 @@
       const end = els.codeEditor.selectionEnd;
       els.codeEditor.value = els.codeEditor.value.slice(0, s) + "  " + els.codeEditor.value.slice(end);
       els.codeEditor.selectionStart = els.codeEditor.selectionEnd = s + 2;
-      updateLineNumbers();
+      syncEditorVisuals();
+      saveCurrentCode();
     } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
       e.preventDefault();
       runCode();
@@ -463,16 +540,17 @@
   });
 
   els.resetCodeBtn.addEventListener("click", () => {
-    const starter = modules[activeIndex].exercise.starter;
-    els.codeEditor.value = starter;
-    updateLineNumbers();
-    savedCodes[modules[activeIndex].id] = starter;
-    writeJson(STORAGE_CODE, savedCodes);
+    const mod = modules[activeIndex];
+    els.codeEditor.value =
+      editorMode === "sandbox" ? (mod.examples?.[0]?.code ?? "") : mod.exercise.starter;
+    syncEditorVisuals();
+    saveCurrentCode();
   });
   els.runCodeBtn.addEventListener("click", runCode);
   els.checkTestsBtn.addEventListener("click", checkTests);
   els.clearConsoleBtn.addEventListener("click", clearConsole);
 
+  // Init
   renderHome();
   setView("home");
 })();
